@@ -69,8 +69,8 @@ function App() {
     const cur = tradeOfHolding(st);
     const next = cur === "swing" ? "long" : "swing";
     const warn = cur === "swing"
-      ? `${st.ticker} 改成長線？\n\n之後不再發硬停損 / 保本 / 移動停損 / 分批停利通知，只看 Weinstein 30WMA 與回落防呆。`
-      : `${st.ticker} 改成短線？\n\n之後套用硬停損 (成本 −8%) 與移動停損，可能馬上收到停損通知。`;
+      ? t("{ticker} 改成長線？\n\n之後不再發硬停損 / 保本 / 移動停損 / 分批停利通知，只看 Weinstein 30WMA 與回落防呆。", { ticker: st.ticker })
+      : t("{ticker} 改成短線？\n\n之後套用硬停損 (成本 −8%) 與移動停損，可能馬上收到停損通知。", { ticker: st.ticker });
     if (!window.confirm(warn)) return;
     setTradeBusy(st.ticker);
     try {
@@ -84,7 +84,7 @@ function App() {
       for (const m of MARKETS) for (const s of EQUITY[m]) if (s.ticker === st.ticker) s.trade = j.trade;
       setTradeRev((x) => x + 1);
     } catch (e) {
-      window.alert(`${st.ticker} 切換失敗：${e.message}`);
+      window.alert(t("{ticker} 切換失敗：{err}", { ticker: st.ticker, err: e.message }));
     } finally {
       setTradeBusy(null);
     }
@@ -142,7 +142,7 @@ function App() {
     setWlMsg(null);
     try {
       const j = await postWatch({ action: "add", code: wlCode, market: wlMarket, group: wlGroup, trade: wlTrade });
-      setWlMsg({ ok: true, text: `已加入 ${j.added.ticker} ${j.added.name}` });
+      setWlMsg({ ok: true, text: t("已加入 {ticker} {name}", { ticker: j.added.ticker, name: j.added.name }) });
       setWlCode("");
       await loadOneSymbol(j.added);
     } catch (e) {
@@ -152,17 +152,17 @@ function App() {
     }
   };
   const removeWatch = async (s) => {
-    if (!window.confirm(`把 ${s.ticker} ${s.name} 移出觀察名單？`)) return;
+    if (!window.confirm(t("把 {ticker} {name} 移出觀察名單？", { ticker: s.ticker, name: s.name }))) return;
     try {
       await postWatch({ action: "remove", yahoo: s.yahoo });
-      setWlMsg({ ok: true, text: `已移除 ${s.ticker}` });
+      setWlMsg({ ok: true, text: t("已移除 {ticker}", { ticker: s.ticker }) });
     } catch (e) {
       setWlMsg({ ok: false, text: e.message });
     }
   };
   const editWatch = async (s, field) => {
-    const label = field === "notes" ? "備註" : "族群";
-    const v = window.prompt(`${s.ticker} 的${label}：`, s[field] || "");
+    const label = field === "notes" ? t("備註") : t("族群");
+    const v = window.prompt(t("{ticker} 的{label}：", { ticker: s.ticker, label }), s[field] || "");
     if (v == null) return;
     try {
       await postWatch({ action: "update", yahoo: s.yahoo, [field]: v });
@@ -178,7 +178,7 @@ function App() {
     return (
       <button
         onClick={() => postWatch({ action: "update", yahoo: s.yahoo, trade: next }).catch((e) => setWlMsg({ ok: false, text: e.message }))}
-        title={`目前${bm.label} (${s.trade === "long" ? "左側承接" : "右側確認"})，點一下切換`}
+        title={t("目前{book} ({side})，點一下切換", { book: t(bm.label), side: s.trade === "long" ? t("左側承接") : t("右側確認") })}
         style={{
           marginLeft: 6, padding: "0 5px", fontSize: 11, lineHeight: "16px",
           borderRadius: 4, border: `1px solid ${bm.color}55`, background: "transparent",
@@ -198,7 +198,7 @@ function App() {
       <button
         onClick={(e) => { e.stopPropagation(); if (!disabled) switchTrade(st); }}
         disabled={disabled}
-        title={st.isNew ? "metadata.json 尚未分類，先補 group / posType 才能切換" : `目前${bm.label}，點一下切換`}
+        title={st.isNew ? t("metadata.json 尚未分類，先補 group / posType 才能切換") : t("目前{book}，點一下切換", { book: t(bm.label) })}
         style={{
           marginLeft: 6, padding: "0 5px", fontSize: 11, lineHeight: "16px",
           borderRadius: 4, border: `1px solid ${bm.color}55`, background: "transparent",
@@ -443,11 +443,11 @@ function App() {
     setYtdMsg(null);
     try {
       const r = await (await fetch("/api/returns")).json();
-      if (r.status === "skipped") setYtdMsg(`${Math.ceil(r.sinceMs / 60000)} 分鐘前剛算過，10 分鐘內不重算`);
-      else if (r.status === "error") setYtdMsg(`重算失敗：${(r.error || "").trim().split("\n").pop()}`);
+      if (r.status === "skipped") setYtdMsg(t("{n} 分鐘前剛算過，10 分鐘內不重算", { n: Math.ceil(r.sinceMs / 60000) }));
+      else if (r.status === "error") setYtdMsg(t("重算失敗：{err}", { err: (r.error || "").trim().split("\n").pop() }));
       await loadReturns();
     } catch (e) {
-      setYtdMsg(`重算失敗：${e.message}`);
+      setYtdMsg(t("重算失敗：{err}", { err: e.message }));
     } finally {
       setYtdBusy(false);
     }
@@ -1095,7 +1095,7 @@ function App() {
             alignItems: "center",
           }}
         >
-          <span style={{ fontSize: 11, color: "#475569", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, marginRight: 4 }}>大盤趨勢</span>
+          <span style={{ fontSize: 11, color: "#475569", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, marginRight: 4 }}>{t("大盤趨勢")}</span>
           {Object.entries(META).map(([market, m]) => {
             const b = benchmarkHistory[market];
             if (!b) return null;
@@ -1122,13 +1122,13 @@ function App() {
                     <span style={{ fontSize: 12, fontWeight: 700, color: m.color }}>{m.benchmarkName}</span>
                     {sig && sm && (
                       <span style={{ fontSize: 11, fontWeight: 700, color: sm.color }}>
-                        {sm.icon} {sm.label}
+                        {sm.icon} {t(sm.label)}
                       </span>
                     )}
-                    {!sig && <span style={{ fontSize: 11, color: "#475569" }}>載入中…</span>}
+                    {!sig && <span style={{ fontSize: 11, color: "#475569" }}>{t("載入中…")}</span>}
                   </div>
                   {sig && sm && (
-                    <div style={{ fontSize: 10, color: "#64748b", marginTop: 2 }}>{sm.desc}</div>
+                    <div style={{ fontSize: 10, color: "#64748b", marginTop: 2 }}>{t(sm.desc)}</div>
                   )}
                   {b.ma5 != null && b.ma20 != null && (
                     <div style={{ fontSize: 10, color: "#475569", marginTop: 3, ...mono }}>
@@ -1186,7 +1186,7 @@ function App() {
                 fontWeight: 600,
               }}
             >
-              {book === "all" ? "Total Portfolio Value" : `${BOOK_META[book].label}部位市值`}
+              {book === "all" ? "Total Portfolio Value" : t("{book}部位市值", { book: t(BOOK_META[book].label) })}
             </p>
             <p
               style={{
@@ -1273,7 +1273,7 @@ function App() {
               {book === "all" && ytdReal && ytdReal.ytd_return != null && (
                 <div style={{ marginTop: 8 }}>
                   <p style={{ fontSize: 12, color: "#64748b" }}>
-                    YTD 持股報酬{" "}
+                    {t("YTD 持股報酬")}{" "}
                     <span
                       style={{
                         ...mono,
@@ -1285,49 +1285,49 @@ function App() {
                       {fmtPct(ytdReal.ytd_return)}
                     </span>
                     <span style={{ marginLeft: 6, color: "#475569", fontSize: 10 }}>
-                      {(ytdReal.coverage?.included_brokers || []).map((b) => ({ "Interactive Brokers": "IB", "Charles Schwab": "Schwab", "玉山證券": "玉山" }[b] || b)).join("+")}·含股息·不含現金
+                      {(ytdReal.coverage?.included_brokers || []).map((b) => ({ "Interactive Brokers": "IB", "Charles Schwab": "Schwab", "玉山證券": t("玉山") }[b] || b)).join("+")}{t("·含股息·不含現金")}
                     </span>
                   </p>
                   {ytdReal.total_assets?.return != null && (
                     <p style={{ fontSize: 12, marginTop: 2, color: "#64748b" }}
-                      title={`年初現金 ${Object.entries(ytdReal.total_assets.start_cash_by_broker || {}).map(([k, v]) => `${k} ${fmtUSD(v)}`).join(" / ")} · 外部資金進出 ${fmtUSD(ytdReal.total_assets.external_flows_usd)}`}>
-                      YTD 總資產報酬{" "}
+                      title={t("年初現金 {cash} · 外部資金進出 {flows}", { cash: Object.entries(ytdReal.total_assets.start_cash_by_broker || {}).map(([k, v]) => `${t(k)} ${fmtUSD(v)}`).join(" / "), flows: fmtUSD(ytdReal.total_assets.external_flows_usd) })}>
+                      {t("YTD 總資產報酬")}{" "}
                       <span style={{ ...mono, fontWeight: 700, fontSize: 15, color: ytdReal.total_assets.return >= 0 ? "#4ade80" : "#f87171" }}>
                         {fmtPct(ytdReal.total_assets.return)}
                       </span>
                       <span style={{ marginLeft: 6, color: "#475569", fontSize: 10 }}>
-                        含現金 · 年初 {fmtUSD(ytdReal.total_assets.start_usd)}
-                        {ytdReal.total_assets.esun_start_inferred && <span style={{ color: "#fbbf24" }}> · 玉山年初現金為推估</span>}
+                        {t("含現金 · 年初 {v}", { v: fmtUSD(ytdReal.total_assets.start_usd) })}
+                        {ytdReal.total_assets.esun_start_inferred && <span style={{ color: "#fbbf24" }}> · {t("玉山年初現金為推估")}</span>}
                       </span>
                     </p>
                   )}
                   {ytdReal.total_assets?.asset_change_pct != null && !ytdReal.total_assets.esun_start_inferred && (
                     <p style={{ fontSize: 11, marginTop: 2, color: "#64748b" }}>
-                      資產實際增減{" "}
+                      {t("資產實際增減")}{" "}
                       <span style={{ ...mono, fontWeight: 700, color: ytdReal.total_assets.asset_change_pct >= 0 ? "#4ade80" : "#f87171" }}>
                         {fmtPct(ytdReal.total_assets.asset_change_pct)}
                       </span>
                       {" "}<span style={mono}>{fmtUSD(ytdReal.total_assets.asset_change_usd)}</span>
                       <span style={{ marginLeft: 6, color: "#475569", fontSize: 10 }}>
-                        已扣生活費等流出 {fmtUSD(ytdReal.total_assets.external_flows_usd)}
+                        {t("已扣生活費等流出 {v}", { v: fmtUSD(ytdReal.total_assets.external_flows_usd) })}
                       </span>
                     </p>
                   )}
                   <p style={{ fontSize: 11, marginTop: 2, color: "#64748b" }}>
-                    損益{" "}
+                    {t("損益")}{" "}
                     <span style={{ ...mono, color: ytdReal.pnl_usd >= 0 ? "#4ade80" : "#f87171" }}>
                       {fmtUSD(ytdReal.pnl_usd)}
                     </span>
-                    {" · 股息 "}
+                    {" · " + t("股息") + " "}
                     <span style={mono}>{fmtUSD(ytdReal.dividends_usd)}</span>
                   </p>
                   {ytdReal.coverage && ytdReal.coverage.excluded_brokers?.length > 0 && (
                     <p style={{ fontSize: 10, marginTop: 2, color: "#fbbf24" }}>
-                      未含 {ytdReal.coverage.excluded_brokers.join(" / ")}
+                      {t("未含 {list}", { list: ytdReal.coverage.excluded_brokers.map((b) => t(b)).join(" / ") })}
                     </p>
                   )}
                   <p style={{ fontSize: 10, marginTop: 3, color: "#475569" }}>
-                    {"算於 " + (ytdReal.computed_at || "").slice(0, 16).replace("T", " ")}
+                    {t("算於 {time}", { time: (ytdReal.computed_at || "").slice(0, 16).replace("T", " ") })}
                     <button
                       onClick={recomputeReturns}
                       disabled={ytdBusy}
@@ -1342,7 +1342,7 @@ function App() {
                         padding: "2px 8px",
                       }}
                     >
-                      {ytdBusy ? "重算中…" : "🔄 重算"}
+                      {ytdBusy ? t("重算中…") : t("🔄 重算")}
                     </button>
                   </p>
                   {ytdMsg && <p style={{ fontSize: 10, marginTop: 2, color: "#fbbf24" }}>{ytdMsg}</p>}
@@ -1784,10 +1784,10 @@ function App() {
                 textAlign: "left",
               }}
             >
-              {bm.icon} {bm.label}{" "}
+              {bm.icon} {t(bm.label)}{" "}
               <span style={{ ...mono, fontWeight: 600 }}>({bookCounts[b]})</span>
               <span style={{ display: "block", fontSize: 10, fontWeight: 500, color: on ? "#94a3b8" : "#475569" }}>
-                {bm.sub}
+                {t(bm.sub)}
               </span>
             </button>
           );
@@ -1943,7 +1943,7 @@ function App() {
                   <tr style={{ color: "#64748b", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.8 }}>
                     {["Date", "Broker", "Type", "Symbol", "Description", "Qty", "Price", "Fees", "Amount"].map((h, i) => (
                       <th key={h} style={{ padding: "8px 10px", textAlign: i < 5 ? "left" : "right", fontWeight: 600 }}>
-                        {h}
+                        {t(h)}
                       </th>
                     ))}
                   </tr>
@@ -2060,7 +2060,7 @@ function App() {
                     "G/L (USD)",
                     "Return",
                     "% Total",
-                    ...(indicatorsLoaded ? ["乖離率 (MA25)"] : []),
+                    ...(indicatorsLoaded ? [tk("乖離率 (MA25)")] : []),
                     "Acct",
                   ].map((h, i) => (
                     <th
@@ -2071,7 +2071,7 @@ function App() {
                         fontWeight: 600,
                       }}
                     >
-                      {h}
+                      {t(h)}
                     </th>
                   ))}
                 </tr>
@@ -2317,7 +2317,9 @@ function App() {
               Watchlist
             </h2>
             <span style={{ fontSize: 12, color: "#64748b" }}>
-              {watchlistSorted.length} 檔{book !== "all" ? `（${BOOK_META[book].label} · ${book === "long" ? "左側：趁拉回分批承接" : "右側：等訊號確認再進"}）` : ""} · 依進場判斷排序
+              {book !== "all"
+                ? t("{n} 檔（{book} · {side}） · 依進場判斷排序", { n: watchlistSorted.length, book: t(BOOK_META[book].label), side: book === "long" ? t("左側：趁拉回分批承接") : t("右側：等訊號確認再進") })
+                : t("{n} 檔 · 依進場判斷排序", { n: watchlistSorted.length })}
             </span>
             <button
               onClick={() => setShowWatchDetail(!showWatchDetail)}
@@ -2327,7 +2329,7 @@ function App() {
                 color: "#94a3b8", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
               }}
             >
-              {showWatchDetail ? "▾ 收起技術明細" : "▸ 展開技術明細"}
+              {showWatchDetail ? t("▾ 收起技術明細") : t("▸ 展開技術明細")}
             </button>
           </div>
           {/* ── 新增到觀察名單 ── */}
@@ -2352,26 +2354,26 @@ function App() {
                     value={wlCode}
                     onChange={(e) => setWlCode(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && addWatch()}
-                    placeholder="代號：AAPL / 2330 / 6857 / 005930"
+                    placeholder={t("代號：AAPL / 2330 / 6857 / 005930")}
                     style={{ ...box, width: 220, ...mono }}
                   />
                   <select value={wlMarket} onChange={(e) => setWlMarket(e.target.value)} style={box}>
-                    <option value="US">🇺🇸 美股</option>
-                    <option value="TW">🇹🇼 台股</option>
-                    <option value="JPN">🇯🇵 日股</option>
-                    <option value="KOR">🇰🇷 韓股</option>
+                    <option value="US">{t("🇺🇸 美股")}</option>
+                    <option value="TW">{t("🇹🇼 台股")}</option>
+                    <option value="JPN">{t("🇯🇵 日股")}</option>
+                    <option value="KOR">{t("🇰🇷 韓股")}</option>
                   </select>
                   <input
                     value={wlGroup}
                     onChange={(e) => setWlGroup(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && addWatch()}
-                    placeholder="族群 (可留空)"
+                    placeholder={t("族群 (可留空)")}
                     list="watch-groups"
                     style={{ ...box, width: 150 }}
                   />
-                  <select value={wlTrade} onChange={(e) => setWlTrade(e.target.value)} style={box} title="長線用左側判斷 (趁拉回承接)；短線用右側判斷 (等訊號確認)">
-                    <option value="swing">⚡ 短線 · 右側</option>
-                    <option value="long">🐢 長線 · 左側</option>
+                  <select value={wlTrade} onChange={(e) => setWlTrade(e.target.value)} style={box} title={t("長線用左側判斷 (趁拉回承接)；短線用右側判斷 (等訊號確認)")}>
+                    <option value="swing">{t("⚡ 短線 · 右側")}</option>
+                    <option value="long">{t("🐢 長線 · 左側")}</option>
                   </select>
                   <datalist id="watch-groups">
                     {watchGroups.map((g) => <option key={g} value={g} />)}
@@ -2384,7 +2386,7 @@ function App() {
                       color: "#fff", fontWeight: 600, cursor: wlBusy ? "wait" : "pointer",
                     }}
                   >
-                    {wlBusy ? "查詢中…" : "＋ 加入"}
+                    {wlBusy ? t("查詢中…") : t("＋ 加入")}
                   </button>
                   {wlMsg && (
                     <span style={{ fontSize: 12, color: wlMsg.ok ? "#4ade80" : "#f87171" }}>
@@ -2416,13 +2418,13 @@ function App() {
                   {[
                     "Ticker",
                     "Name",
-                    "族群",
+                    tk("族群"),
                     "Price",
                     "Day Change",
                     ...(indicatorsLoaded
-                      ? ["進場判斷", "防守 / 風險", "目標 / 空間", "距52週高",
+                      ? [tk("進場判斷"), tk("防守 / 風險"), tk("目標 / 空間"), tk("距52週高"),
                          ...(showWatchDetail
-                           ? ["MA 排列", "階段 (30週)", "MACD(週)", "復甦分數", "布林 (超買/賣)", "MA5 / 20 / 60", "乖離率 (MA25)", "超額 1月", "超額 3月", "YTD"]
+                           ? [tk("MA 排列"), tk("階段 (30週)"), tk("MACD(週)"), tk("復甦分數"), tk("布林 (超買/賣)"), "MA5 / 20 / 60", tk("乖離率 (MA25)"), tk("超額 1月"), tk("超額 3月"), "YTD"]
                            : [])]
                       : []),
                     "Notes",
@@ -2439,7 +2441,7 @@ function App() {
                         fontWeight: 600,
                       }}
                     >
-                      {h}
+                      {t(h)}
                     </th>
                   ))}
                 </tr>
@@ -2485,7 +2487,7 @@ function App() {
                         {s.group ? (
                           <span
                             onClick={() => editWatch(s, "group")}
-                            title="點一下修改族群"
+                            title={t("點一下修改族群")}
                             style={{
                               cursor: "pointer",
                               padding: "2px 8px",
@@ -2500,7 +2502,7 @@ function App() {
                             {s.group}
                           </span>
                         ) : (
-                          <span onClick={() => editWatch(s, "group")} title="點一下設定族群" style={{ color: "#475569", cursor: "pointer" }}>—</span>
+                          <span onClick={() => editWatch(s, "group")} title={t("點一下設定族群")} style={{ color: "#475569", cursor: "pointer" }}>—</span>
                         )}
                       </td>
                       <td
@@ -2551,7 +2553,7 @@ function App() {
                                       fontSize: 11, fontWeight: 700, whiteSpace: "nowrap",
                                     }}
                                   >
-                                    {s.entry.icon} {s.entry.label}
+                                    {s.entry.icon} {t(s.entry.label)}
                                   </span>
                                   <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 4, lineHeight: 1.4 }}>
                                     {s.entry.reason}
@@ -2567,7 +2569,7 @@ function App() {
                                 <div style={{ color: "#cbd5e1" }}>{fmt(s.entry.stop, maDigits)}</div>
                                 <div
                                   style={{ fontSize: 11, fontWeight: 600, color: s.entry.riskPct > WIDE_STOP ? "#f97316" : "#f87171" }}
-                                  title={s.entry.riskPct > WIDE_STOP ? "停損太遠 — 要進場的話部位得縮小" : s.trade === "long" ? "跌破週線平台下緣 = 底部失敗" : "跌到最近波段低點的距離"}
+                                  title={s.entry.riskPct > WIDE_STOP ? t("停損太遠 — 要進場的話部位得縮小") : s.trade === "long" ? t("跌破週線平台下緣 = 底部失敗") : t("跌到最近波段低點的距離")}
                                 >
                                   −{fmt(s.entry.riskPct * 100, 1)}%{s.entry.riskPct > WIDE_STOP ? " ⚠" : ""}
                                 </div>
@@ -2578,24 +2580,24 @@ function App() {
                           <td style={{ padding: "10px 14px", textAlign: "right", ...mono, whiteSpace: "nowrap" }}>
                             {s.entry?.target != null ? (
                               <>
-                                <div style={{ color: "#cbd5e1" }} title={s.trade === "long" ? "回到近 52 週高點" : "最近波段高點 (上方壓力)"}>{fmt(s.entry.target, maDigits)}</div>
+                                <div style={{ color: "#cbd5e1" }} title={s.trade === "long" ? t("回到近 52 週高點") : t("最近波段高點 (上方壓力)")}>{fmt(s.entry.target, maDigits)}</div>
                                 <div style={{ fontSize: 11, fontWeight: 600, color: "#4ade80" }}>
                                   +{fmt(s.entry.upsidePct * 100, 1)}%
                                   {s.entry.riskPct > 0 && (
-                                    <span style={{ color: "#64748b", fontWeight: 500 }} title="風報比 = 空間 ÷ 風險">
+                                    <span style={{ color: "#64748b", fontWeight: 500 }} title={t("風報比 = 空間 ÷ 風險")}>
                                       {" "}· {fmt(s.entry.upsidePct / s.entry.riskPct, 1)}R
                                     </span>
                                   )}
                                 </div>
                               </>
                             ) : s.entry ? (
-                              <span style={{ fontSize: 11, color: "#4ade80" }} title="現價已在最近波段高點之上">新高區</span>
+                              <span style={{ fontSize: 11, color: "#4ade80" }} title={t("現價已在最近波段高點之上")}>{t("新高區")}</span>
                             ) : <span style={{ color: "#475569" }}>—</span>}
                           </td>
                           {/* 距近 52 週高點 */}
                           <td style={{ padding: "10px 14px", textAlign: "right", ...mono, fontWeight: 600, color: "#94a3b8" }}>
                             {s.entry?.drawdown != null
-                              ? s.entry.drawdown < 0.005 ? <span style={{ color: "#4ade80" }}>新高</span> : "−" + fmt(s.entry.drawdown * 100, 1) + "%"
+                              ? s.entry.drawdown < 0.005 ? <span style={{ color: "#4ade80" }}>{t("新高")}</span> : "−" + fmt(s.entry.drawdown * 100, 1) + "%"
                               : "—"}
                           </td>
                           {showWatchDetail && (<>
@@ -2615,9 +2617,9 @@ function App() {
                                   fontSize: 11,
                                   fontWeight: 600,
                                 }}
-                                title={sm.desc}
+                                title={t(sm.desc)}
                               >
-                                {sm.icon} {sm.label}
+                                {sm.icon} {t(sm.label)}
                               </span>
                             ) : (
                               <span style={{ color: "#475569" }}>—</span>
@@ -2739,14 +2741,14 @@ function App() {
                           minWidth: 80,
                         }}
                         onClick={() => editWatch(s, "notes")}
-                        title="點一下修改備註"
+                        title={t("點一下修改備註")}
                       >
-                        {s.notes || <span style={{ color: "#334155" }}>＋備註</span>}
+                        {s.notes || <span style={{ color: "#334155" }}>{t("＋備註")}</span>}
                       </td>
                       <td style={{ padding: "10px 10px", textAlign: "center" }}>
                         <button
                           onClick={() => removeWatch(s)}
-                          title="移出觀察名單"
+                          title={t("移出觀察名單")}
                           style={{
                             background: "transparent", border: "1px solid #334155", borderRadius: 4,
                             color: "#64748b", cursor: "pointer", fontSize: 11, padding: "1px 6px",
@@ -2770,7 +2772,7 @@ function App() {
                 borderTop: "1px solid #1e293b",
               }}
             >
-              Click "📊 Load MA25" above to see MA 排列 (trend), MA5/20/60, 乖離率, 超額報酬 (1月/3月), and YTD.
+              {t("Click \"📊 Load MA25\" above to see MA 排列 (trend), MA5/20/60, 乖離率, 超額報酬 (1月/3月), and YTD.")}
             </div>
           )}
         </div>
@@ -2784,8 +2786,8 @@ function App() {
               <h2 style={{ fontSize: 15, fontWeight: 700, color: "#f1f5f9", margin: 0 }}>💪 Relative Strength Ranking</h2>
               <span style={{ fontSize: 12, color: "#64748b" }}>
                 {!indicatorsLoaded ? "Load MA25 to compute RS scores"
-                  : hasBench ? "超額報酬排名 (vs 各市場指數) · 20d 35% + 60d 35% + 120d 20% + YTD 10%"
-                  : "載入中…"}
+                  : hasBench ? t("超額報酬排名 (vs 各市場指數) · 20d 35% + 60d 35% + 120d 20% + YTD 10%")
+                  : t("載入中…")}
               </span>
             </div>
             {hasBench && (
@@ -2812,15 +2814,15 @@ function App() {
           </div>
           {!indicatorsLoaded ? (
             <div style={{ padding: 32, textAlign: "center", color: "#475569", fontSize: 13 }}>
-              請先點擊上方「📊 Load MA25」按鈕載入均線資料
+              {t("請先點擊上方「📊 Load MA25」按鈕載入均線資料")}
             </div>
           ) : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 860 }}>
                 <thead>
                   <tr style={{ color: "#64748b", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.8 }}>
-                    {["Rank", "Grade", "Market", "Ticker", "Name", "RS Score", "超額 20d", "超額 60d", "超額 120d", "超額 YTD"].map((h, i) => (
-                      <th key={h} style={{ padding: "8px 12px", textAlign: i < 5 ? "left" : "right", fontWeight: 600 }}>{h}</th>
+                    {["Rank", "Grade", "Market", "Ticker", "Name", "RS Score", tk("超額 20d"), tk("超額 60d"), tk("超額 120d"), tk("超額 YTD")].map((h, i) => (
+                      <th key={h} style={{ padding: "8px 12px", textAlign: i < 5 ? "left" : "right", fontWeight: 600 }}>{t(h)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -2883,7 +2885,7 @@ function App() {
             }}
           >
             <p style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9", marginBottom: 10 }}>
-              三均線轉空流程 — 訊號說明
+              {t("三均線轉空流程 — 訊號說明")}
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               {["WEAKENING", "TURNING", "BEARISH", "BULLISH"].map((sig) => {
@@ -2891,62 +2893,62 @@ function App() {
                 return (
                   <div key={sig} style={{ fontSize: 11, color: "#94a3b8" }}>
                     <span style={{ marginRight: 4 }}>{m.icon}</span>
-                    <strong style={{ color: m.color }}>{m.label}</strong>
-                    <span style={{ color: "#475569", marginLeft: 4 }}>— {m.desc}</span>
+                    <strong style={{ color: m.color }}>{t(m.label)}</strong>
+                    <span style={{ color: "#475569", marginLeft: 4 }}>— {t(m.desc)}</span>
                   </div>
                 );
               })}
             </div>
             <p style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9", margin: "14px 0 10px" }}>
-              季線攻防 — 站回 / 站不回 判斷
+              {t("季線攻防 — 站回 / 站不回 判斷")}
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               {[
-                { icon: "🟢", color: "#4ade80", label: "站穩季線", desc: "現價站上 MA60，趨勢健康" },
-                { icon: "🔵", color: "#38bdf8", label: "剛站回", desc: "近期曾跌破 MA60、現價剛站回 — 待確認能否守住" },
-                { icon: "🟠", color: "#f97316", label: "季線攻防", desc: "跌破 MA60 但乖離 ≤5% — 季線爭奪區" },
-                { icon: "🔴", color: "#ef4444", label: "站不回 / 跌破待確認", desc: "反彈被 MA60 壓回，或跌破 5–10% — 右側出場警訊" },
-                { icon: "⚫", color: "#cbd5e1", label: "明顯轉弱", desc: "低於 MA60 逾 10% — 結構轉弱，偏汰弱" },
+                { icon: "🟢", color: "#4ade80", label: tk("站穩季線"), desc: tk("現價站上 MA60，趨勢健康") },
+                { icon: "🔵", color: "#38bdf8", label: tk("剛站回"), desc: tk("近期曾跌破 MA60、現價剛站回 — 待確認能否守住") },
+                { icon: "🟠", color: "#f97316", label: tk("季線攻防"), desc: tk("跌破 MA60 但乖離 ≤5% — 季線爭奪區") },
+                { icon: "🔴", color: "#ef4444", label: tk("站不回 / 跌破待確認"), desc: tk("反彈被 MA60 壓回，或跌破 5–10% — 右側出場警訊") },
+                { icon: "⚫", color: "#cbd5e1", label: tk("明顯轉弱"), desc: tk("低於 MA60 逾 10% — 結構轉弱，偏汰弱") },
               ].map((m) => (
                 <div key={m.label} style={{ fontSize: 11, color: "#94a3b8" }}>
                   <span style={{ marginRight: 4 }}>{m.icon}</span>
-                  <strong style={{ color: m.color }}>{m.label}</strong>
-                  <span style={{ color: "#475569", marginLeft: 4 }}>— {m.desc}</span>
+                  <strong style={{ color: m.color }}>{t(m.label)}</strong>
+                  <span style={{ color: "#475569", marginLeft: 4 }}>— {t(m.desc)}</span>
                 </div>
               ))}
             </div>
             <p style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9", margin: "14px 0 10px" }}>
-              持有目的 — 同樣訊號，不同動作（在 portfolio.js 以 posType 設定）
+              {t("持有目的 — 同樣訊號，不同動作（在 portfolio.js 以 posType 設定）")}
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               {[
-                { icon: "🛡️", color: "#60a5fa", label: "Core 核心", desc: "不可替代的長線複利資產 — 右側只決定加減碼，不決定清倉" },
-                { icon: "🛰️", color: "#c084fc", label: "Satellite 衛星", desc: "跟隨產業循環的趨勢部位 — 右側決定去留（汰弱留強）" },
-                { icon: "⚡", color: "#fbbf24", label: "Trade 交易", desc: "純題材 / 短線部位 — 右側嚴格停損，市場不炒就走" },
+                { icon: "🛡️", color: "#60a5fa", label: tk("Core 核心"), desc: tk("不可替代的長線複利資產 — 右側只決定加減碼，不決定清倉") },
+                { icon: "🛰️", color: "#c084fc", label: tk("Satellite 衛星"), desc: tk("跟隨產業循環的趨勢部位 — 右側決定去留（汰弱留強）") },
+                { icon: "⚡", color: "#fbbf24", label: tk("Trade 交易"), desc: tk("純題材 / 短線部位 — 右側嚴格停損，市場不炒就走") },
               ].map((m) => (
                 <div key={m.label} style={{ fontSize: 11, color: "#94a3b8" }}>
                   <span style={{ marginRight: 4 }}>{m.icon}</span>
-                  <strong style={{ color: m.color }}>{m.label}</strong>
-                  <span style={{ color: "#475569", marginLeft: 4 }}>— {m.desc}</span>
+                  <strong style={{ color: m.color }}>{t(m.label)}</strong>
+                  <span style={{ color: "#475569", marginLeft: 4 }}>— {t(m.desc)}</span>
                 </div>
               ))}
             </div>
             <p style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9", margin: "14px 0 10px" }}>
-              量能 — 近5日均量 vs 近20日均量（量能不是賣訊，是「需要更多觀察」）
+              {t("量能 — 近5日均量 vs 近20日均量（量能不是賣訊，是「需要更多觀察」）")}
             </p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               {[
-                { icon: "⚠️", color: "#fbbf24", label: "價漲量縮", desc: "近5日漲、量卻縮逾10% — 動能可能轉弱，提高警覺（不等於賣出）" },
-                { icon: "🔴", color: "#f87171", label: "價跌放量", desc: "下跌且放量逾15% — 殺盤賣壓出籠" },
-                { icon: "🟢", color: "#4ade80", label: "價漲量增", desc: "上漲且放量 — 健康的趨勢延續" },
-                { icon: "🟡", color: "#eab308", label: "量縮", desc: "近5日均量低於20日均量逾10%" },
-                { icon: "🔵", color: "#38bdf8", label: "放量", desc: "近5日均量高於20日均量逾15%" },
-                { icon: "⚪", color: "#94a3b8", label: "量平", desc: "量能與20日均量相當" },
+                { icon: "⚠️", color: "#fbbf24", label: tk("價漲量縮"), desc: tk("近5日漲、量卻縮逾10% — 動能可能轉弱，提高警覺（不等於賣出）") },
+                { icon: "🔴", color: "#f87171", label: tk("價跌放量"), desc: tk("下跌且放量逾15% — 殺盤賣壓出籠") },
+                { icon: "🟢", color: "#4ade80", label: tk("價漲量增"), desc: tk("上漲且放量 — 健康的趨勢延續") },
+                { icon: "🟡", color: "#eab308", label: tk("量縮"), desc: tk("近5日均量低於20日均量逾10%") },
+                { icon: "🔵", color: "#38bdf8", label: tk("放量"), desc: tk("近5日均量高於20日均量逾15%") },
+                { icon: "⚪", color: "#94a3b8", label: tk("量平"), desc: tk("量能與20日均量相當") },
               ].map((m) => (
                 <div key={m.label} style={{ fontSize: 11, color: "#94a3b8" }}>
                   <span style={{ marginRight: 4 }}>{m.icon}</span>
-                  <strong style={{ color: m.color }}>{m.label}</strong>
-                  <span style={{ color: "#475569", marginLeft: 4 }}>— {m.desc}</span>
+                  <strong style={{ color: m.color }}>{t(m.label)}</strong>
+                  <span style={{ color: "#475569", marginLeft: 4 }}>— {t(m.desc)}</span>
                 </div>
               ))}
             </div>
@@ -2964,7 +2966,7 @@ function App() {
                 fontSize: 13,
               }}
             >
-              請先點擊上方「📊 Load MA25」按鈕載入均線資料
+              {t("請先點擊上方「📊 Load MA25」按鈕載入均線資料")}
             </div>
           ) : maAlertStocks.length === 0 ? (
             <div
@@ -2979,7 +2981,7 @@ function App() {
                 fontWeight: 600,
               }}
             >
-              🟢 所有持倉均為多頭排列或正常狀態，目前無警示
+              {t("🟢 所有持倉均為多頭排列或正常狀態，目前無警示")}
             </div>
           ) : (
             <>
@@ -3001,7 +3003,7 @@ function App() {
                       }}
                     >
                       <span style={{ marginRight: 4 }}>{m.icon}</span>
-                      <strong style={{ color: m.color }}>{m.label}</strong>
+                      <strong style={{ color: m.color }}>{t(m.label)}</strong>
                       <span
                         style={{
                           ...mono,
@@ -3014,7 +3016,7 @@ function App() {
                         {count}
                       </span>
                       <span style={{ color: "#64748b", marginLeft: 2, fontSize: 11 }}>
-                        檔
+                        {t("檔")}
                       </span>
                     </div>
                   );
@@ -3043,7 +3045,7 @@ function App() {
                     gap: 12,
                   }}
                 >
-                  <span>需要注意的持倉 ({maAlertStocks.length} 檔) — 按危險程度排序</span>
+                  <span>{t("需要注意的持倉 ({n} 檔) — 按危險程度排序", { n: maAlertStocks.length })}</span>
                   <button
                     onClick={() => setShowMaDetail((v) => !v)}
                     style={{
@@ -3058,9 +3060,9 @@ function App() {
                       cursor: "pointer",
                       whiteSpace: "nowrap",
                     }}
-                    title="展開/收合 MA、乖離、結構、階段、MACD、量能等技術明細"
+                    title={t("展開/收合 MA、乖離、結構、階段、MACD、量能等技術明細")}
                   >
-                    {showMaDetail ? "▾ 隱藏技術明細" : "▸ 顯示技術明細"}
+                    {showMaDetail ? t("▾ 隱藏技術明細") : t("▸ 顯示技術明細")}
                   </button>
                 </div>
                 <div style={{ overflowX: "auto" }}>
@@ -3082,11 +3084,11 @@ function App() {
                         }}
                       >
                         {[
-                          "建議動作",
-                          ...(showMaDetail ? ["訊號"] : []),
-                          "類型", "市場", "代號", "名稱", "現價",
-                          ...(showMaDetail ? ["MA5", "MA20", "MA60", "MA20方向", "乖離(MA20)", "乖離(MA60)", "季線狀態", "結構(HH/HL)", "階段(30週)", "MACD(週)", "布林(超買/賣)", "量能"] : []),
-                          "加碼點",
+                          tk("建議動作"),
+                          ...(showMaDetail ? [tk("訊號")] : []),
+                          tk("類型"), tk("市場"), tk("代號"), tk("名稱"), tk("現價"),
+                          ...(showMaDetail ? ["MA5", "MA20", "MA60", tk("MA20方向"), tk("乖離(MA20)"), tk("乖離(MA60)"), tk("季線狀態"), tk("結構(HH/HL)"), tk("階段(30週)"), tk("MACD(週)"), tk("布林(超買/賣)"), tk("量能")] : []),
+                          tk("加碼點"),
                         ].map(
                           (h) => (
                             <th
@@ -3097,7 +3099,7 @@ function App() {
                                 fontWeight: 600,
                               }}
                             >
-                              {h}
+                              {t(h)}
                             </th>
                           ),
                         )}
@@ -3114,10 +3116,10 @@ function App() {
                           const ma20dir =
                             st.ma20 != null && st.ma20prev != null
                               ? st.ma20 < st.ma20prev
-                                ? { label: "▼ 下彎", color: "#f87171" }
+                                ? { label: t("▼ 下彎"), color: "#f87171" }
                                 : st.ma20 <= st.ma20prev * 1.001
-                                  ? { label: "→ 走平", color: "#f59e0b" }
-                                  : { label: "▲ 上升", color: "#4ade80" }
+                                  ? { label: t("→ 走平"), color: "#f59e0b" }
+                                  : { label: t("▲ 上升"), color: "#4ade80" }
                               : null;
                           const vsMA20 =
                             st.localPrice != null && st.ma20 != null
@@ -3177,7 +3179,7 @@ function App() {
                                     {capsule.actionText}
                                   </span>
                                   <span style={{ color: "#64748b", fontSize: 9.5, ...mono, whiteSpace: "nowrap" }}>
-                                    主因：{capsule.reason} · 急迫 {capsule.severity}
+                                    {t("主因：{reason} · 急迫 {sev}", { reason: capsule.reason, sev: capsule.severity })}
                                   </span>
                                 </span>
                               </td>
@@ -3196,7 +3198,7 @@ function App() {
                                     whiteSpace: "nowrap",
                                   }}
                                 >
-                                  {sig.icon} {sig.label}
+                                  {sig.icon} {t(sig.label)}
                                 </span>
                               </td>
                               )}
@@ -3358,7 +3360,7 @@ function App() {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    {ma60Status.icon} {ma60Status.label}
+                                    {ma60Status.icon} {t(ma60Status.label)}
                                   </span>
                                 ) : (
                                   <span style={{ color: "#475569" }}>—</span>
@@ -3370,12 +3372,12 @@ function App() {
                                     title={
                                       structStatus.desc +
                                       (st.structure?.lastSwingHigh != null
-                                        ? "\n近波段高點 " + fmt(st.structure.lastSwingHigh, dp) +
-                                          (st.structure.prevSwingHigh != null ? "（前高 " + fmt(st.structure.prevSwingHigh, dp) + "）" : "")
+                                        ? "\n" + t("近波段高點 {v}", { v: fmt(st.structure.lastSwingHigh, dp) }) +
+                                          (st.structure.prevSwingHigh != null ? t("（前高 {v}）", { v: fmt(st.structure.prevSwingHigh, dp) }) : "")
                                         : "") +
                                       (st.structure?.lastSwingLow != null
-                                        ? "\n近波段低點 " + fmt(st.structure.lastSwingLow, dp) +
-                                          (st.structure.prevSwingLow != null ? "（前低 " + fmt(st.structure.prevSwingLow, dp) + "）" : "")
+                                        ? "\n" + t("近波段低點 {v}", { v: fmt(st.structure.lastSwingLow, dp) }) +
+                                          (st.structure.prevSwingLow != null ? t("（前低 {v}）", { v: fmt(st.structure.prevSwingLow, dp) }) : "")
                                         : "")
                                     }
                                     style={{
@@ -3412,7 +3414,7 @@ function App() {
                               <td style={{ padding: "8px 12px", textAlign: "right" }}>
                                 {st.volStatus ? (
                                   <span
-                                    title={"近5日均量/近20日均量 = " + fmt(st.volStatus.ratio * 100, 0) + "%"}
+                                    title={t("近5日均量/近20日均量 = {v}%", { v: fmt(st.volStatus.ratio * 100, 0) })}
                                     style={{
                                       display: "inline-block",
                                       padding: "2px 8px",
@@ -3425,7 +3427,7 @@ function App() {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    {st.volStatus.icon} {st.volStatus.label}
+                                    {st.volStatus.icon} {t(st.volStatus.label)}
                                   </span>
                                 ) : (
                                   <span style={{ color: "#475569" }}>—</span>
@@ -3483,7 +3485,7 @@ function App() {
                         fontWeight: 600,
                       }}
                     >
-                      🟢 多頭排列持倉 ({bullishStocks.length} 檔) — MA5 &gt; MA20 &gt; MA60
+                      {t("🟢 多頭排列持倉 ({n} 檔) — MA5 > MA20 > MA60", { n: bullishStocks.length })}
                     </div>
                     <div style={{ overflowX: "auto" }}>
                       <table
@@ -3503,7 +3505,7 @@ function App() {
                               letterSpacing: 0.8,
                             }}
                           >
-                            {["類型", "市場", "代號", "名稱", "現價", "MA5", "MA20", "MA60", "MA20方向", "乖離(MA20)", "乖離(MA60)", "季線狀態", "結構(HH/HL)", "階段(30週)", "MACD(週)", "布林(超買/賣)", "量能", "加碼點", "建議動作"].map(
+                            {[tk("類型"), tk("市場"), tk("代號"), tk("名稱"), tk("現價"), "MA5", "MA20", "MA60", tk("MA20方向"), tk("乖離(MA20)"), tk("乖離(MA60)"), tk("季線狀態"), tk("結構(HH/HL)"), tk("階段(30週)"), tk("MACD(週)"), tk("布林(超買/賣)"), tk("量能"), tk("加碼點"), tk("建議動作")].map(
                               (h) => (
                                 <th
                                   key={h}
@@ -3513,7 +3515,7 @@ function App() {
                                     fontWeight: 600,
                                   }}
                                 >
-                                  {h}
+                                  {t(h)}
                                 </th>
                               ),
                             )}
@@ -3527,10 +3529,10 @@ function App() {
                             const ma20dir =
                               st.ma20 != null && st.ma20prev != null
                                 ? st.ma20 < st.ma20prev
-                                  ? { label: "▼ 下彎", color: "#f87171" }
+                                  ? { label: t("▼ 下彎"), color: "#f87171" }
                                   : st.ma20 <= st.ma20prev * 1.001
-                                    ? { label: "→ 走平", color: "#f59e0b" }
-                                    : { label: "▲ 上升", color: "#4ade80" }
+                                    ? { label: t("→ 走平"), color: "#f59e0b" }
+                                    : { label: t("▲ 上升"), color: "#4ade80" }
                                 : null;
                             const vsMA20 =
                               st.localPrice != null && st.ma20 != null
@@ -3694,7 +3696,7 @@ function App() {
                                         whiteSpace: "nowrap",
                                       }}
                                     >
-                                      {ma60Status.icon} {ma60Status.label}
+                                      {ma60Status.icon} {t(ma60Status.label)}
                                     </span>
                                   ) : (
                                     <span style={{ color: "#475569" }}>—</span>
@@ -3706,12 +3708,12 @@ function App() {
                                       title={
                                         structStatus.desc +
                                         (st.structure?.lastSwingHigh != null
-                                          ? "\n近波段高點 " + fmt(st.structure.lastSwingHigh, dp) +
-                                            (st.structure.prevSwingHigh != null ? "（前高 " + fmt(st.structure.prevSwingHigh, dp) + "）" : "")
+                                          ? "\n" + t("近波段高點 {v}", { v: fmt(st.structure.lastSwingHigh, dp) }) +
+                                            (st.structure.prevSwingHigh != null ? t("（前高 {v}）", { v: fmt(st.structure.prevSwingHigh, dp) }) : "")
                                           : "") +
                                         (st.structure?.lastSwingLow != null
-                                          ? "\n近波段低點 " + fmt(st.structure.lastSwingLow, dp) +
-                                            (st.structure.prevSwingLow != null ? "（前低 " + fmt(st.structure.prevSwingLow, dp) + "）" : "")
+                                          ? "\n" + t("近波段低點 {v}", { v: fmt(st.structure.lastSwingLow, dp) }) +
+                                            (st.structure.prevSwingLow != null ? t("（前低 {v}）", { v: fmt(st.structure.prevSwingLow, dp) }) : "")
                                           : "")
                                       }
                                       style={{
@@ -3748,7 +3750,7 @@ function App() {
                                 <td style={{ padding: "8px 12px", textAlign: "right" }}>
                                   {st.volStatus ? (
                                     <span
-                                      title={"近5日均量/近20日均量 = " + fmt(st.volStatus.ratio * 100, 0) + "%"}
+                                      title={t("近5日均量/近20日均量 = {v}%", { v: fmt(st.volStatus.ratio * 100, 0) })}
                                       style={{
                                         display: "inline-block",
                                         padding: "2px 8px",
@@ -3761,7 +3763,7 @@ function App() {
                                         whiteSpace: "nowrap",
                                       }}
                                     >
-                                      {st.volStatus.icon} {st.volStatus.label}
+                                      {st.volStatus.icon} {t(st.volStatus.label)}
                                     </span>
                                   ) : (
                                     <span style={{ color: "#475569" }}>—</span>
@@ -3795,7 +3797,7 @@ function App() {
                                         whiteSpace: "nowrap",
                                       }}
                                     >
-                                      {action.text}
+                                      {t(action.text)}
                                     </span>
                                   ) : (
                                     <span style={{ color: "#475569" }}>—</span>
@@ -3928,7 +3930,7 @@ function App() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        投入報酬 vs 大盤{market === "US" && ytdReal?.coverage?.excluded_brokers?.includes("Charles Schwab") ? " (IB only)" : ""}
+                        {t("投入報酬 vs 大盤")}{market === "US" && ytdReal?.coverage?.excluded_brokers?.includes("Charles Schwab") ? " (IB only)" : ""}
                       </p>
                       {mktReal && mktReal.capital_return != null && (
                         <p
@@ -3940,7 +3942,7 @@ function App() {
                             color: mktReal.capital_return >= 0 ? "#4ade80" : "#f87171",
                           }}
                         >
-                          持倉 {fmtPct(mktReal.capital_return)}
+                          {t("持倉 {v}", { v: fmtPct(mktReal.capital_return) })}
                         </p>
                       )}
                       {bench && (() => {
@@ -3955,7 +3957,7 @@ function App() {
                             </span>
                             {sm && (
                               <span style={{ marginLeft: 6, fontWeight: 700, color: sm.color }}>
-                                {sm.icon} {sm.label}
+                                {sm.icon} {t(sm.label)}
                               </span>
                             )}
                           </p>
@@ -4025,7 +4027,7 @@ function App() {
                           "% Mkt",
                           "% Total",
                           ...(indicatorsLoaded
-                            ? ["MA25 (" + m.cur + ")", "乖離率 (MA25)"]
+                            ? ["MA25 (" + m.cur + ")", tk("乖離率 (MA25)")]
                             : []),
                           "Acct",
                         ].map((h, i) => (
@@ -4038,7 +4040,7 @@ function App() {
                               fontWeight: 600,
                             }}
                           >
-                            {h}
+                            {t(h)}
                           </th>
                         ))}
                       </tr>

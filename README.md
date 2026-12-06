@@ -12,6 +12,12 @@ in the browser, so there is no build step.
 > bot, stop-loss alerts, the long-term scorecard) live in a `private/` folder that is not
 > published. The app detects that the folder is missing and simply hides those features.
 
+![Home page](docs/screenshot-home.png)
+
+![Stocks page](docs/screenshot-stocks.png)
+
+<sub>Screenshots use the bundled demo data (`npm run demo`).</sub>
+
 ## What's in it
 
 | Page | What it does |

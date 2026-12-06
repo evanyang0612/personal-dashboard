@@ -21,24 +21,24 @@ function getMA60Status(price, ma60, reclaim) {
   if (dev >= 0) {
     // Above the line. If it only just climbed back, flag it as 剛站回 (unconfirmed).
     return reclaim === "reclaimed"
-      ? { icon: "🔵", label: "剛站回", color: "#38bdf8", bg: "#082f49", border: "#0c4a6e" }
-      : { icon: "🟢", label: "站穩季線", color: "#4ade80", bg: "#052e16", border: "#14532d" };
+      ? { icon: "🔵", label: tk("剛站回"), color: "#38bdf8", bg: "#082f49", border: "#0c4a6e" }
+      : { icon: "🟢", label: tk("站穩季線"), color: "#4ade80", bg: "#052e16", border: "#14532d" };
   }
   // Below the line. A rejected rebound (站不回去) is the key right-side exit signal.
   if (reclaim === "failed")
-    return { icon: "🔴", label: "站不回", color: "#ef4444", bg: "#450a0a", border: "#7f1d1d" };
+    return { icon: "🔴", label: tk("站不回"), color: "#ef4444", bg: "#450a0a", border: "#7f1d1d" };
   const d = Math.abs(dev);
-  if (d <= 0.05) return { icon: "🟠", label: "季線攻防", color: "#f97316", bg: "#431407", border: "#7c2d12" };
-  if (d <= 0.10) return { icon: "🔴", label: "跌破待確認", color: "#ef4444", bg: "#450a0a", border: "#7f1d1d" };
-  return { icon: "⚫", label: "明顯轉弱", color: "#cbd5e1", bg: "#1e293b", border: "#334155" };
+  if (d <= 0.05) return { icon: "🟠", label: tk("季線攻防"), color: "#f97316", bg: "#431407", border: "#7c2d12" };
+  if (d <= 0.10) return { icon: "🔴", label: tk("跌破待確認"), color: "#ef4444", bg: "#450a0a", border: "#7f1d1d" };
+  return { icon: "⚫", label: tk("明顯轉弱"), color: "#cbd5e1", bg: "#1e293b", border: "#334155" };
 }
 
 const MA_SIGNAL_META = {
-  BEARISH:  { color: "#ef4444", bg: "#450a0a", border: "#7f1d1d", icon: "🔴", label: "空頭排列",  desc: "MA5 < MA20 < MA60 — 主跌段可能開始" },
-  TURNING:  { color: "#f97316", bg: "#431407", border: "#7c2d12", icon: "🟠", label: "MA20走平/下彎", desc: "MA5跌破MA20 且 MA20走平或下彎 — 波段轉空風險" },
-  WEAKENING:{ color: "#eab308", bg: "#422006", border: "#78350f", icon: "🟡", label: "短線轉弱",  desc: "MA5跌破MA20 — 短線動能下降，觀察MA20方向" },
-  BULLISH:  { color: "#4ade80", bg: "#052e16", border: "#14532d", icon: "🟢", label: "多頭排列",  desc: "MA5 > MA20 > MA60 — 健康上漲趨勢" },
-  OK:       { color: "#94a3b8", bg: "#1e293b", border: "#334155", icon: "⚪", label: "正常",     desc: "MA5 > MA20（MA60資料不足）" },
+  BEARISH:  { color: "#ef4444", bg: "#450a0a", border: "#7f1d1d", icon: "🔴", label: tk("空頭排列"),  desc: tk("MA5 < MA20 < MA60 — 主跌段可能開始") },
+  TURNING:  { color: "#f97316", bg: "#431407", border: "#7c2d12", icon: "🟠", label: tk("MA20走平/下彎"), desc: tk("MA5跌破MA20 且 MA20走平或下彎 — 波段轉空風險") },
+  WEAKENING:{ color: "#eab308", bg: "#422006", border: "#78350f", icon: "🟡", label: tk("短線轉弱"),  desc: tk("MA5跌破MA20 — 短線動能下降，觀察MA20方向") },
+  BULLISH:  { color: "#4ade80", bg: "#052e16", border: "#14532d", icon: "🟢", label: tk("多頭排列"),  desc: tk("MA5 > MA20 > MA60 — 健康上漲趨勢") },
+  OK:       { color: "#94a3b8", bg: "#1e293b", border: "#334155", icon: "⚪", label: tk("正常"),     desc: tk("MA5 > MA20（MA60資料不足）") },
 };
 
 // ── HH/HL 波段結構 (price structure) ─────────────────────────────────────────
@@ -57,22 +57,22 @@ function getStructStatus(structure) {
   if (!structure || structure.state === "unknown") return null;
   const bs = structure.breakStatus;
   if (bs === "confirmed")
-    return { key: "BROKE", icon: "⚠️", label: "HL跌破(確認)", color: "#ef4444", bg: "#450a0a", border: "#7f1d1d",
-             desc: "連續收盤跌破最近波段低點且未再創高 — 上升結構破壞，右側出場訊號" };
+    return { key: "BROKE", icon: "⚠️", label: t("HL跌破(確認)"), color: "#ef4444", bg: "#450a0a", border: "#7f1d1d",
+             desc: t("連續收盤跌破最近波段低點且未再創高 — 上升結構破壞，右側出場訊號") };
   if (bs === "warning")
-    return { key: "WARN", icon: "🟠", label: "HL跌破待確認", color: "#f97316", bg: "#431407", border: "#7c2d12",
-             desc: "收盤剛跌破波段低點但尚未確認（天數不足/仍可能站回）— 警報，非判決書，收緊觀察別急砍" };
+    return { key: "WARN", icon: "🟠", label: t("HL跌破待確認"), color: "#f97316", bg: "#431407", border: "#7c2d12",
+             desc: t("收盤剛跌破波段低點但尚未確認（天數不足/仍可能站回）— 警報，非判決書，收緊觀察別急砍") };
   if (bs === "reclaimed")
-    return { key: "FAKE", icon: "🔵", label: "假跌破(已站回)", color: "#38bdf8", bg: "#082f49", border: "#0c4a6e",
-             desc: "曾跌破波段低點但已站回 — 典型洗盤/流動性掃單，結構視為仍在" };
+    return { key: "FAKE", icon: "🔵", label: t("假跌破(已站回)"), color: "#38bdf8", bg: "#082f49", border: "#0c4a6e",
+             desc: t("曾跌破波段低點但已站回 — 典型洗盤/流動性掃單，結構視為仍在") };
   if (structure.state === "up")
-    return { key: "UP", icon: "📈", label: "上升結構", color: "#4ade80", bg: "#052e16", border: "#14532d",
-             desc: "HH + HL：高點創新高、回檔低點抬高 — 趨勢健康" };
+    return { key: "UP", icon: "📈", label: t("上升結構"), color: "#4ade80", bg: "#052e16", border: "#14532d",
+             desc: t("HH + HL：高點創新高、回檔低點抬高 — 趨勢健康") };
   if (structure.state === "down")
-    return { key: "DOWN", icon: "📉", label: "下降結構", color: "#f87171", bg: "#450a0a", border: "#7f1d1d",
-             desc: "LH + LL：高點下移、低點破底 — 下降趨勢" };
-  return { key: "RANGE", icon: "↔️", label: "盤整/轉折", color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a",
-           desc: "高低點方向不一致 — 區間震盪或趨勢轉折中" };
+    return { key: "DOWN", icon: "📉", label: t("下降結構"), color: "#f87171", bg: "#450a0a", border: "#7f1d1d",
+             desc: t("LH + LL：高點下移、低點破底 — 下降趨勢") };
+  return { key: "RANGE", icon: "↔️", label: t("盤整/轉折"), color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a",
+           desc: t("高低點方向不一致 — 區間震盪或趨勢轉折中") };
 }
 
 // ── Weinstein 四階段 (30週均線) ──────────────────────────────────────────────
@@ -80,16 +80,16 @@ function getStructStatus(structure) {
 //   Stage 1 築底 / Stage 2 上漲 / Stage 3 築頂 / Stage 4 下跌
 // 與日線的結構欄互補：30週線會落後，日線 HL 跌破常先亮 → 兩欄一起看才完整。
 const WEINSTEIN_STAGE_META = {
-  1: { icon: "🟡", color: "#eab308", bg: "#422006", border: "#78350f", name: "築底",
-       desc: "Stage 1 築底：30週均線由跌轉平、價在均線附近震盪 — 觀察等突破，不急買" },
-  2: { icon: "🟢", color: "#4ade80", bg: "#052e16", border: "#14532d", name: "上漲",
-       desc: "Stage 2 上漲：價站上『向上』的30週均線 — 最值得持有的階段" },
-  3: { icon: "🟠", color: "#f97316", bg: "#431407", border: "#7c2d12", name: "築頂",
-       desc: "Stage 3 築頂：30週均線由升轉平、高檔震盪 — 保護獲利、停止加碼" },
-  4: { icon: "🔴", color: "#ef4444", bg: "#450a0a", border: "#7f1d1d", name: "下跌",
-       desc: "Stage 4 下跌：價跌破『向下』的30週均線 — 退出、不抄底" },
+  1: { icon: "🟡", color: "#eab308", bg: "#422006", border: "#78350f", name: tk("築底"),
+       desc: tk("Stage 1 築底：30週均線由跌轉平、價在均線附近震盪 — 觀察等突破，不急買") },
+  2: { icon: "🟢", color: "#4ade80", bg: "#052e16", border: "#14532d", name: tk("上漲"),
+       desc: tk("Stage 2 上漲：價站上『向上』的30週均線 — 最值得持有的階段") },
+  3: { icon: "🟠", color: "#f97316", bg: "#431407", border: "#7c2d12", name: tk("築頂"),
+       desc: tk("Stage 3 築頂：30週均線由升轉平、高檔震盪 — 保護獲利、停止加碼") },
+  4: { icon: "🔴", color: "#ef4444", bg: "#450a0a", border: "#7f1d1d", name: tk("下跌"),
+       desc: tk("Stage 4 下跌：價跌破『向下』的30週均線 — 退出、不抄底") },
 };
-const PLATFORM_LABEL = { breakout: "突破平台上緣", breakdown: "跌破平台下緣", inside: "平台整理中" };
+const PLATFORM_LABEL = { breakout: tk("突破平台上緣"), breakdown: tk("跌破平台下緣"), inside: tk("平台整理中") };
 
 function getWeinsteinStatus(w) {
   if (!w || !w.stage) return null;
@@ -101,26 +101,28 @@ function getWeinsteinStatus(w) {
   const isSubCode = w.stage === 2 && /^2/.test(w.stageSub || ""); // 2A/2/2B (不含「回測」)
   const stageLabel = isSubCode ? "Stage " + w.stageSub : "Stage " + w.stage;
   const subName = w.stage === 2
-    ? (w.stageSub === "2A" ? "初升" : w.stageSub === "2B" ? "後期" : isRetest ? "回測均線" : "上漲")
+    ? (w.stageSub === "2A" ? t("初升") : w.stageSub === "2B" ? t("後期") : isRetest ? t("回測均線") : t("上漲"))
     : w.stage === 3
-      ? (w.weakening ? "轉弱" : "築頂")
-      : WEINSTEIN_STAGE_META[w.stage].name;
+      ? (w.weakening ? t("轉弱") : t("築頂"))
+      : t(WEINSTEIN_STAGE_META[w.stage].name);
   const dirIcon = w.maDir === "rising" ? "▲" : w.maDir === "falling" ? "▼" : "→";
-  const dirName = w.maDir === "rising" ? "向上" : w.maDir === "falling" ? "下彎" : "走平";
+  const dirName = w.maDir === "rising" ? t("向上") : w.maDir === "falling" ? t("下彎") : t("走平");
   const overExtended = w.dev != null && w.dev > 0.40; // 乖離30週線逾40% → 血汗高風險
   const platform = w.platform && w.platform.active ? w.platform : null;
   const intro = w.weakening
-    ? "Stage 3 轉弱：價跌破仍在上升的30週均線逾3% — 首個派發/轉弱警報（配合日線 HL 結構欄一起看）"
+    ? t("Stage 3 轉弱：價跌破仍在上升的30週均線逾3% — 首個派發/轉弱警報（配合日線 HL 結構欄一起看）")
     : isRetest
-      ? "Stage 2 回測均線：仍站上上升的30週均線，但已從近1年高點大幅回落、跌回均線附近 — 關鍵測試位（守住=深回檔可續，跌破3%=轉 Stage 3）"
-      : WEINSTEIN_STAGE_META[w.stage].desc;
-  let desc = intro + "\n· 30週均線" + dirName + "，現價" + (w.above ? "站上" : "跌破")
-    + "均線 " + (w.dev >= 0 ? "+" : "") + fmt(w.dev * 100, 0) + "%"
-    + (w.drawdown != null ? "，從近1年高點回落 " + fmt(w.drawdown * 100, 0) + "%" : "")
-    + "\n· 推進段內約 " + w.baseCount + " 個 Base";
-  if (w.weakening) desc += "\n· 價收在均線下 = 轉弱（看結構欄 HL 是否跌破）";
-  if (platform) desc += "\n· 當前平台(" + platform.weeks + "週): " + PLATFORM_LABEL[platform.status];
-  if (overExtended) desc += "\n⚠️ 乖離30週線逾40% — 極度延伸，追高風險高（回檔可能又急又深）";
+      ? t("Stage 2 回測均線：仍站上上升的30週均線，但已從近1年高點大幅回落、跌回均線附近 — 關鍵測試位（守住=深回檔可續，跌破3%=轉 Stage 3）")
+      : t(WEINSTEIN_STAGE_META[w.stage].desc);
+  const devTxt = (w.dev >= 0 ? "+" : "") + fmt(w.dev * 100, 0);
+  let desc = intro + "\n· "
+    + (w.above ? t("30週均線{dir}，現價站上均線 {dev}%", { dir: dirName, dev: devTxt })
+               : t("30週均線{dir}，現價跌破均線 {dev}%", { dir: dirName, dev: devTxt }))
+    + (w.drawdown != null ? t("，從近1年高點回落 {pct}%", { pct: fmt(w.drawdown * 100, 0) }) : "")
+    + "\n· " + t("推進段內約 {n} 個 Base", { n: w.baseCount });
+  if (w.weakening) desc += "\n· " + t("價收在均線下 = 轉弱（看結構欄 HL 是否跌破）");
+  if (platform) desc += "\n· " + t("當前平台({w}週): {status}", { w: platform.weeks, status: t(PLATFORM_LABEL[platform.status]) });
+  if (overExtended) desc += "\n" + t("⚠️ 乖離30週線逾40% — 極度延伸，追高風險高（回檔可能又急又深）");
   return { ...meta, stage: w.stage, stageLabel, subName, dirIcon, baseCount: w.baseCount,
            isRetest, drawdown: w.drawdown, overExtended, platform, pullback: w.pullback, desc };
 }
@@ -130,23 +132,26 @@ function getMacdStatus(m) {
   if (!m) return null;
   const bull = m.hist >= 0;
   const expanding = Math.abs(m.hist) > Math.abs(m.histPrev); // 柱放大 = 動能增強
-  const crossTxt = m.cross === "golden" ? "金叉" : m.cross === "dead" ? "死叉" : (bull ? "多方" : "空方");
-  const zeroTxt = m.aboveZero ? "零軸上" : "零軸下";
+  const crossTxt = m.cross === "golden" ? t("金叉") : m.cross === "dead" ? t("死叉") : (bull ? t("多方") : t("空方"));
+  const zeroTxt = m.aboveZero ? t("零軸上") : t("零軸下");
   let momTxt, icon, color;
   if (bull) {
-    if (expanding) { momTxt = "動能增強"; icon = "🟢"; color = "#4ade80"; }
-    else { momTxt = "動能轉弱"; icon = "🟡"; color = "#eab308"; }
+    if (expanding) { momTxt = t("動能增強"); icon = "🟢"; color = "#4ade80"; }
+    else { momTxt = t("動能轉弱"); icon = "🟡"; color = "#eab308"; }
   } else {
-    if (expanding) { momTxt = "跌勢增強"; icon = "🔴"; color = "#ef4444"; }
-    else { momTxt = "跌勢趨緩"; icon = "🟠"; color = "#f97316"; }
+    if (expanding) { momTxt = t("跌勢增強"); icon = "🔴"; color = "#ef4444"; }
+    else { momTxt = t("跌勢趨緩"); icon = "🟠"; color = "#f97316"; }
   }
   const label = [crossTxt, zeroTxt, momTxt].join("·");
-  const desc = "週線 MACD(12,26,9)　MACD " + (m.macd >= 0 ? "+" : "") + fmt(m.macd, 1)
-    + " / 訊號 " + fmt(m.signal, 1) + " / 柱 " + (m.hist >= 0 ? "+" : "") + fmt(m.hist, 1)
-    + "\n· " + (bull ? "MACD 在訊號線上方（多方）" : "MACD 在訊號線下方（空方）")
-    + (m.cross ? "\n· 近期" + (m.cross === "golden" ? "金叉（多方交叉）" : "死叉（空方交叉）") : "")
-    + "\n· " + (m.aboveZero ? "MACD > 0，零軸上方（中期多方格局）" : "MACD < 0，零軸下方（中期空方格局）")
-    + "\n· 柱狀" + (expanding ? "放大 → 動能增強" : "縮小 → 動能轉弱（留意背離/轉折）");
+  const desc = t("週線 MACD(12,26,9)　MACD {macd} / 訊號 {signal} / 柱 {hist}", {
+      macd: (m.macd >= 0 ? "+" : "") + fmt(m.macd, 1),
+      signal: fmt(m.signal, 1),
+      hist: (m.hist >= 0 ? "+" : "") + fmt(m.hist, 1),
+    })
+    + "\n· " + (bull ? t("MACD 在訊號線上方（多方）") : t("MACD 在訊號線下方（空方）"))
+    + (m.cross ? "\n· " + (m.cross === "golden" ? t("近期金叉（多方交叉）") : t("近期死叉（空方交叉）")) : "")
+    + "\n· " + (m.aboveZero ? t("MACD > 0，零軸上方（中期多方格局）") : t("MACD < 0，零軸下方（中期空方格局）"))
+    + "\n· " + (expanding ? t("柱狀放大 → 動能增強") : t("柱狀縮小 → 動能轉弱（留意背離/轉折）"));
   return { icon, color, label, desc };
 }
 
@@ -170,16 +175,16 @@ function getRecoveryStatus(w) {
   const r = w?.recovery;
   if (!r) return null;
   const items = [
-    ["停止創低", r.stoppedFalling, 20],
-    ["平台≥6週", r.base, 20],
-    ["30週線走平", r.maFlat, 20],
-    ["30週線轉上", r.maUp, 10],
-    ["放量突破", r.breakoutVol, 20],
-    ["中期動能轉正", r.momentum, 10],
+    [t("停止創低"), r.stoppedFalling, 20],
+    [t("平台≥6週"), r.base, 20],
+    [t("30週線走平"), r.maFlat, 20],
+    [t("30週線轉上"), r.maUp, 10],
+    [t("放量突破"), r.breakoutVol, 20],
+    [t("中期動能轉正"), r.momentum, 10],
   ];
-  const desc = "復甦分數 " + r.score + "/100 — Weinstein Stage 1→2 轉強雷達\n"
+  const desc = t("復甦分數 {score}/100 — Weinstein Stage 1→2 轉強雷達", { score: r.score }) + "\n"
     + items.map(([n, ok, pt]) => (ok ? "✓" : "✗") + " " + n + " (+" + (ok ? pt : 0) + ")").join("\n")
-    + "\n\n≥80 接近進場、準備資金 · 60–79 續等放量突破 · 40–59 已轉Stage2(基底過了)或半途 · <40 只是跌深、不碰";
+    + "\n\n" + t("≥80 接近進場、準備資金 · 60–79 續等放量突破 · 40–59 已轉Stage2(基底過了)或半途 · <40 只是跌深、不碰");
   const color = r.score >= 80 ? "#4ade80" : r.score >= 60 ? "#a3e635" : r.score >= 40 ? "#f59e0b" : "#64748b";
   return { score: r.score, color, desc };
 }
@@ -199,8 +204,8 @@ function WeinsteinBadge({ w }) {
       </span>
       <span style={{ fontSize: 10, color: "#94a3b8", ...mono }}>
         {ws.dirIcon}30W · Base≈{ws.baseCount}
-        {ws.platform && ws.platform.status === "breakdown" ? " · ⚠️跌破平台" : ""}
-        {ws.overExtended ? " · ⚠️乖離大" : ""}
+        {ws.platform && ws.platform.status === "breakdown" ? " · " + t("⚠️跌破平台") : ""}
+        {ws.overExtended ? " · " + t("⚠️乖離大") : ""}
       </span>
     </span>
   );
@@ -214,9 +219,9 @@ function RecoveryBadge({ w }) {
   // 本來就在右上角，不需要復甦訊號 → 標「領漲中」而非給分。
   if (w.stage === 2 && w.above && w.dev != null && w.dev > 0.15) {
     return (
-      <span title={"Stage 2 領漲中：現價已站穩30週均線 +" + fmt(w.dev * 100, 0) + "% — 屬領漲股，復甦分數不適用（那是給跌深打底股的雷達）"}
+      <span title={t("Stage 2 領漲中：現價已站穩30週均線 +{dev}% — 屬領漲股，復甦分數不適用（那是給跌深打底股的雷達）", { dev: fmt(w.dev * 100, 0) })}
         style={{ color: "#4ade80", fontSize: 11, fontWeight: 600 }}>
-        領漲中
+        {t("領漲中")}
       </span>
     );
   }
@@ -285,67 +290,74 @@ function getBollingerStatus(bb, maSignal, structure, volStatus) {
     if (regime === "up") {
       // 多頭貼上軌：成交量決定「真突破續抱」還是「無量誘多背離」
       if (vf === "PUVD" || shrinking) {
-        icon = "⚠️"; label = brk ? "破上軌·背離" : "貼上軌·量縮"; tone = "warn";
-        note = "貼/破上軌但量能未跟上（" + (vf === "PUVD" ? "價漲量縮" : "5日均量低於20日均量") + "）＝典型量價背離/誘多 — 漲勢仍在但買盤動能已竭，主力可能出貨，留意跌回中軌(MA20)。";
-        volTag = "背離·無量 ✗";
+        icon = "⚠️"; label = brk ? tk("破上軌·背離") : tk("貼上軌·量縮"); tone = "warn";
+        note = t("貼/破上軌但量能未跟上（{why}）＝典型量價背離/誘多 — 漲勢仍在但買盤動能已竭，主力可能出貨，留意跌回中軌(MA20)。",
+          { why: vf === "PUVD" ? t("價漲量縮") : t("5日均量低於20日均量") });
+        volTag = tk("背離·無量 ✗");
       } else if (surging) {
-        icon = "🚀"; label = brk ? "帶量破上軌" : "強勢貼上軌"; tone = "strong";
-        note = "帶量突破上軌＝有資金推動的真突破（主升段特徵），不是賣點，續抱。跌回中軌或出現量價背離才轉弱。";
-        volTag = "帶量突破 ✓";
+        icon = "🚀"; label = brk ? tk("帶量破上軌") : tk("強勢貼上軌"); tone = "strong";
+        note = t("帶量突破上軌＝有資金推動的真突破（主升段特徵），不是賣點，續抱。跌回中軌或出現量價背離才轉弱。");
+        volTag = tk("帶量突破 ✓");
       } else {
-        icon = "🚀"; label = brk ? "強勢破上軌" : "強勢貼上軌"; tone = "strong";
-        note = "多頭趨勢中貼上軌＝驚驚漲的強勢表現，不是賣點。量能未明顯放大，續觀察是否帶量延續。";
+        icon = "🚀"; label = brk ? tk("強勢破上軌") : tk("強勢貼上軌"); tone = "strong";
+        note = t("多頭趨勢中貼上軌＝驚驚漲的強勢表現，不是賣點。量能未明顯放大，續觀察是否帶量延續。");
       }
     } else if (regime === "down") {
-      icon = "🟠"; label = "反彈觸上軌"; tone = "warn";
-      note = "空頭趨勢中反彈到上軌＝逢高調節/減碼區，通常不是追買點。" + (shrinking ? "且反彈無量，動能不足。" : "");
-      if (shrinking) volTag = "反彈無量";
+      icon = "🟠"; label = tk("反彈觸上軌"); tone = "warn";
+      note = t("空頭趨勢中反彈到上軌＝逢高調節/減碼區，通常不是追買點。") + (shrinking ? t("且反彈無量，動能不足。") : "");
+      if (shrinking) volTag = tk("反彈無量");
     } else {
-      icon = "🔴"; label = "超買"; tone = "over";
-      note = "盤整區碰上軌＝統計上偏貴，短線有拉回壓力（均值回歸）。" + (surging ? "但帶量，可能正在嘗試向上變盤突破，別急空。" : "");
-      if (surging) volTag = "碰上軌帶量";
+      icon = "🔴"; label = tk("超買"); tone = "over";
+      note = t("盤整區碰上軌＝統計上偏貴，短線有拉回壓力（均值回歸）。") + (surging ? t("但帶量，可能正在嘗試向上變盤突破，別急空。") : "");
+      if (surging) volTag = tk("碰上軌帶量");
     }
   } else if (atLower) {
     if (regime === "up") {
-      icon = "🟢"; label = "回檔測下軌"; tone = "buy";
-      note = "上升趨勢回檔到下軌＝常見的波段回檔買點，需站回中軌(MA20)確認。" + (shrinking ? "回檔量縮＝良性洗盤，加分。" : surging ? "但回檔帶量＝賣壓不小，等量縮止跌再進。" : "");
-      if (shrinking) volTag = "回檔量縮 ✓"; else if (surging) volTag = "回檔放量 ⚠";
+      icon = "🟢"; label = tk("回檔測下軌"); tone = "buy";
+      note = t("上升趨勢回檔到下軌＝常見的波段回檔買點，需站回中軌(MA20)確認。") + (shrinking ? t("回檔量縮＝良性洗盤，加分。") : surging ? t("但回檔帶量＝賣壓不小，等量縮止跌再進。") : "");
+      if (shrinking) volTag = tk("回檔量縮 ✓"); else if (surging) volTag = tk("回檔放量 ⚠");
     } else if (regime === "down") {
-      icon = "🔻"; label = "弱勢貼下軌"; tone = "knife";
-      note = "下降趨勢沿下軌下滑＝接刀陷阱，勿搶反彈，等結構修復。" + (vf === "PDVU" ? "且價跌放量＝殺盤確認，更不能接。" : "");
-      if (vf === "PDVU") volTag = "殺盤放量 ✗";
+      icon = "🔻"; label = tk("弱勢貼下軌"); tone = "knife";
+      note = t("下降趨勢沿下軌下滑＝接刀陷阱，勿搶反彈，等結構修復。") + (vf === "PDVU" ? t("且價跌放量＝殺盤確認，更不能接。") : "");
+      if (vf === "PDVU") volTag = tk("殺盤放量 ✗");
     } else {
-      icon = "🟢"; label = "超賣"; tone = "buy";
-      note = "盤整區碰下軌＝統計上偏便宜，短線有反彈機會（均值回歸）。" + (vf === "PDVU" ? "但價跌放量，先等賣壓竭盡。" : shrinking ? "跌勢量縮＝賣壓趨緩，反彈機率增。" : "");
-      if (vf === "PDVU") volTag = "殺盤放量 ⚠"; else if (shrinking) volTag = "跌勢量縮";
+      icon = "🟢"; label = tk("超賣"); tone = "buy";
+      note = t("盤整區碰下軌＝統計上偏便宜，短線有反彈機會（均值回歸）。") + (vf === "PDVU" ? t("但價跌放量，先等賣壓竭盡。") : shrinking ? t("跌勢量縮＝賣壓趨緩，反彈機率增。") : "");
+      if (vf === "PDVU") volTag = tk("殺盤放量 ⚠"); else if (shrinking) volTag = tk("跌勢量縮");
     }
   } else {
-    icon = "○"; label = "通道中性"; tone = "neutral";
-    note = "現價在中軌附近，無明顯超買/超賣。";
+    icon = "○"; label = tk("通道中性"); tone = "neutral";
+    note = t("現價在中軌附近，無明顯超買/超賣。");
   }
 
   // 收口/張口子標籤（收口時量能是關鍵預測指標）
   const sq = bb.squeeze;
   let sub = null, subDesc = "";
   if (sq && sq.state === "squeeze") {
-    sub = shrinking ? "🤏 收口量縮·蓄勢" : "🤏 收口·待變盤";
-    subDesc = "帶寬壓到近半年低檔（波動極縮）＝變盤前兆。" + (shrinking
-      ? "且量縮到極致＝蓄勢待發，等哪一邊『爆量』就往哪邊突破。"
-      : "留意帶量突破的方向。");
+    sub = shrinking ? tk("🤏 收口量縮·蓄勢") : tk("🤏 收口·待變盤");
+    subDesc = t("帶寬壓到近半年低檔（波動極縮）＝變盤前兆。") + (shrinking
+      ? t("且量縮到極致＝蓄勢待發，等哪一邊『爆量』就往哪邊突破。")
+      : t("留意帶量突破的方向。"));
   } else if (sq && sq.state === "expansion") {
-    sub = "↔️ 張口·波動大"; subDesc = "帶寬擴到近半年高檔＝波動劇增，趨勢方向的力道正在釋放。";
+    sub = tk("↔️ 張口·波動大"); subDesc = t("帶寬擴到近半年高檔＝波動劇增，趨勢方向的力道正在釋放。");
   }
 
   const bwPct = bb.bandwidth != null ? fmt(bb.bandwidth * 100, 1) + "%" : "—";
   const volLine = volStatus
-    ? "量能 " + (volStatus.icon || "") + volStatus.label + "（5/20量比 " + fmt(volStatus.ratio * 100, 0) + "%）"
-    : "量能 —";
+    ? t("量能 {vol}（5/20量比 {pct}%）", { vol: (volStatus.icon || "") + t(volStatus.label), pct: fmt(volStatus.ratio * 100, 0) })
+    : t("量能 —");
   const desc =
-    "布林通道(20,2σ)　%B=" + fmt(pb, 2) + "（" + (pb >= 1 ? ">1 破上軌" : pb <= 0 ? "<0 破下軌" : "0~1 通道內") + "）\n"
-    + "上軌 " + fmt(bb.upper, 2) + " / 中軌 " + fmt(bb.mid, 2) + " / 下軌 " + fmt(bb.lower, 2) + "\n"
-    + "帶寬 " + bwPct + "　趨勢濾鏡：" + (regime === "up" ? "多頭" : regime === "down" ? "空頭" : "盤整/無趨勢") + "\n"
+    t("布林通道(20,2σ)　%B={pb}（{zone}）", {
+      pb: fmt(pb, 2),
+      zone: pb >= 1 ? t(">1 破上軌") : pb <= 0 ? t("<0 破下軌") : t("0~1 通道內"),
+    }) + "\n"
+    + t("上軌 {upper} / 中軌 {mid} / 下軌 {lower}", { upper: fmt(bb.upper, 2), mid: fmt(bb.mid, 2), lower: fmt(bb.lower, 2) }) + "\n"
+    + t("帶寬 {bw}　趨勢濾鏡：{regime}", {
+      bw: bwPct,
+      regime: regime === "up" ? t("多頭") : regime === "down" ? t("空頭") : t("盤整/無趨勢"),
+    }) + "\n"
     + volLine + "\n\n"
-    + note + (sub ? "\n\n" + sub + "：" + subDesc : "");
+    + note + (sub ? "\n\n" + t("{sub}：{desc}", { sub: t(sub), desc: subDesc }) : "");
 
   return { ...C[tone], icon, label, sub, volTag, pctB: pb, regime, desc };
 }
@@ -361,16 +373,16 @@ function BollingerBadge({ bb, maSignal, structure, volStatus }) {
         background: s.bg, border: "1px solid " + s.border, color: s.color, fontSize: 11, fontWeight: 700,
         width: "fit-content", whiteSpace: "nowrap",
       }}>
-        {s.icon} {s.label}
+        {s.icon} {t(s.label)}
       </span>
       <span style={{ fontSize: 10, color: "#94a3b8", ...mono }}>
         %B {fmt(s.pctB, 2)}
         {s.volTag ? (
           <span style={{ color: /✓/.test(s.volTag) ? "#4ade80" : /✗/.test(s.volTag) ? "#f87171" : "#fbbf24", fontWeight: 700 }}>
-            {" · " + s.volTag}
+            {" · " + t(s.volTag)}
           </span>
         ) : null}
-        {s.sub ? " · " + s.sub : ""}
+        {s.sub ? " · " + t(s.sub) : ""}
       </span>
     </span>
   );
@@ -394,17 +406,17 @@ function getAddSignal(structStatus, reclaim20, vsMA20, volStatus, maSignal, ma60
   const volBad = volStatus && (volStatus.flag === "PUVD" || volStatus.flag === "PDVU"); // 價漲量縮/價跌放量
 
   if (extended)
-    return { key: "WAIT", icon: "⏳", label: "趨勢佳·別追", color: "#f59e0b",
-             desc: "上升結構但已離 MA20 逾 15% — 追高風險，等回踩 MA20 附近再加" };
+    return { key: "WAIT", icon: "⏳", label: t("趨勢佳·別追"), color: "#f59e0b",
+             desc: t("上升結構但已離 MA20 逾 15% — 追高風險，等回踩 MA20 附近再加") };
   if (volBad)
-    return { key: "WAIT", icon: "⏳", label: "量能待確認", color: "#f59e0b",
-             desc: "上升結構但量能背離（" + volStatus.label + "）— 先觀察，量能配合再加" };
+    return { key: "WAIT", icon: "⏳", label: t("量能待確認"), color: "#f59e0b",
+             desc: t("上升結構但量能背離（{vol}）— 先觀察，量能配合再加", { vol: t(volStatus.label) }) };
   if (structStatus.key === "FAKE")
-    return { key: "ADD", icon: "🎯", label: "洗盤後加碼", color: "#4ade80",
-             desc: "假跌破站回、結構未壞 — 洗盤結束，是低風險右側加碼點" };
+    return { key: "ADD", icon: "🎯", label: t("洗盤後加碼"), color: "#4ade80",
+             desc: t("假跌破站回、結構未壞 — 洗盤結束，是低風險右側加碼點") };
   if (reclaim20 === "reclaimed")
-    return { key: "ADD", icon: "🎯", label: "回踩加碼點", color: "#4ade80",
-             desc: "上升結構 + 回踩後剛站回 MA20 — 教科書右側加碼位（停損設最近 HL 下方）" };
+    return { key: "ADD", icon: "🎯", label: t("回踩加碼點"), color: "#4ade80",
+             desc: t("上升結構 + 回踩後剛站回 MA20 — 教科書右側加碼位（停損設最近 HL 下方）") };
   return null; // 上升結構但只是續抱、非明確加碼位 → 留白
 }
 
@@ -454,17 +466,17 @@ const WIDE_STOP = 0.15;
 
 // ── 長線 / 短線分帳 ──────────────────────────────────────────────────────────
 const BOOK_META = {
-  long:  { icon: "🐢", label: "長線", sub: "左側 · Weinstein 位階", color: "#60a5fa" },
-  swing: { icon: "⚡", label: "短線", sub: "右側 · 嚴格停損",       color: "#fbbf24" },
-  all:   { icon: "🌐", label: "全部", sub: "全帳戶合併",            color: "#94a3b8" },
+  long:  { icon: "🐢", label: tk("長線"), sub: tk("左側 · Weinstein 位階"), color: "#60a5fa" },
+  swing: { icon: "⚡", label: tk("短線"), sub: tk("右側 · 嚴格停損"),       color: "#fbbf24" },
+  all:   { icon: "🌐", label: tk("全部"), sub: tk("全帳戶合併"),            color: "#94a3b8" },
 };
 const tradeOfHolding = (s) => (s.trade === "swing" ? "swing" : "long");
 const inBook = (book, s) => book === "all" || tradeOfHolding(s) === book;
 
 const POS_TYPE_META = {
-  Core:      { color: "#60a5fa", bg: "#0c1f3a", border: "#1e3a5f", icon: "🛡️", label: "Core",      sub: "核心 · 右側只調整加減碼" },
-  Satellite: { color: "#c084fc", bg: "#241335", border: "#4c1d6b", icon: "🛰️", label: "Satellite", sub: "衛星 · 右側決定去留" },
-  Trade:     { color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a", icon: "⚡", label: "Trade",     sub: "交易 · 右側嚴格停損" },
+  Core:      { color: "#60a5fa", bg: "#0c1f3a", border: "#1e3a5f", icon: "🛡️", label: "Core",      sub: tk("核心 · 右側只調整加減碼") },
+  Satellite: { color: "#c084fc", bg: "#241335", border: "#4c1d6b", icon: "🛰️", label: "Satellite", sub: tk("衛星 · 右側決定去留") },
+  Trade:     { color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a", icon: "⚡", label: "Trade",     sub: tk("交易 · 右側嚴格停損") },
 };
 
 // ── 右側建議動作 ──────────────────────────────────────────────────────────────
@@ -489,25 +501,25 @@ function dangerLevel(maSignal, ma60Label, structKey) {
 
 const RIGHT_SIDE_ACTIONS = {
   Core: [
-    { color: "#4ade80", text: "續抱／可加碼" },
-    { color: "#a3e635", text: "續抱 · 正常回檔" },
-    { color: "#f59e0b", text: "續抱 · 暫停加碼" },
-    { color: "#fb923c", text: "保留底倉 · 暫停加碼（除非 thesis 變壞）" },
-    { color: "#f87171", text: "減碼留底倉 · 確認 thesis 是否改變" },
+    { color: "#4ade80", text: tk("續抱／可加碼") },
+    { color: "#a3e635", text: tk("續抱 · 正常回檔") },
+    { color: "#f59e0b", text: tk("續抱 · 暫停加碼") },
+    { color: "#fb923c", text: tk("保留底倉 · 暫停加碼（除非 thesis 變壞）") },
+    { color: "#f87171", text: tk("減碼留底倉 · 確認 thesis 是否改變") },
   ],
   Satellite: [
-    { color: "#4ade80", text: "續抱／可加碼" },
-    { color: "#a3e635", text: "續抱觀察 · 等站回 MA20" },
-    { color: "#f59e0b", text: "禁止加碼 · 觀察反彈" },
-    { color: "#fb923c", text: "反彈減碼 · 不攤平" },
-    { color: "#f87171", text: "優先汰弱 · 分批出場" },
+    { color: "#4ade80", text: tk("續抱／可加碼") },
+    { color: "#a3e635", text: tk("續抱觀察 · 等站回 MA20") },
+    { color: "#f59e0b", text: tk("禁止加碼 · 觀察反彈") },
+    { color: "#fb923c", text: tk("反彈減碼 · 不攤平") },
+    { color: "#f87171", text: tk("優先汰弱 · 分批出場") },
   ],
   Trade: [
-    { color: "#4ade80", text: "抱住趨勢" },
-    { color: "#a3e635", text: "留意 · 準備停損" },
-    { color: "#f59e0b", text: "收緊停損 · 不加碼" },
-    { color: "#fb923c", text: "反彈即停損出場" },
-    { color: "#f87171", text: "直接停損 · 換股" },
+    { color: "#4ade80", text: tk("抱住趨勢") },
+    { color: "#a3e635", text: tk("留意 · 準備停損") },
+    { color: "#f59e0b", text: tk("收緊停損 · 不加碼") },
+    { color: "#fb923c", text: tk("反彈即停損出場") },
+    { color: "#f87171", text: tk("直接停損 · 換股") },
   ],
 };
 
@@ -525,22 +537,22 @@ function getRightSideAction(posType, maSignal, ma60Label, structKey) {
 //   🟡 留意     danger 1   → 短線轉弱
 //   🟢 續抱     danger 0
 const DECISION_TIERS = [
-  { icon: "🟢", label: "續抱", color: "#4ade80", bg: "#052e16", border: "#14532d" }, // 0
-  { icon: "🟡", label: "留意", color: "#eab308", bg: "#422006", border: "#78350f" }, // 1
-  { icon: "🟠", label: "觀察", color: "#fb923c", bg: "#431407", border: "#7c2d12" }, // 2
-  { icon: "🔴", label: "要處理", color: "#f87171", bg: "#450a0a", border: "#7f1d1d" }, // 3
-  { icon: "🔴", label: "要處理", color: "#f87171", bg: "#450a0a", border: "#7f1d1d" }, // 4
+  { icon: "🟢", label: tk("續抱"), color: "#4ade80", bg: "#052e16", border: "#14532d" }, // 0
+  { icon: "🟡", label: tk("留意"), color: "#eab308", bg: "#422006", border: "#78350f" }, // 1
+  { icon: "🟠", label: tk("觀察"), color: "#fb923c", bg: "#431407", border: "#7c2d12" }, // 2
+  { icon: "🔴", label: tk("要處理"), color: "#f87171", bg: "#450a0a", border: "#7f1d1d" }, // 3
+  { icon: "🔴", label: tk("要處理"), color: "#f87171", bg: "#450a0a", border: "#7f1d1d" }, // 4
 ];
 function getDecisionCapsule(posType, maSignal, ma60Label, structKey, addSignal) {
   const lvl = dangerLevel(maSignal, ma60Label, structKey);
   const action = getRightSideAction(posType, maSignal, ma60Label, structKey);
   // 明確加碼點蓋過防守分級：手上仍在上升結構、剛出現右側買點 → 標成進攻機會
   if (addSignal && addSignal.key === "ADD")
-    return { icon: "🎯", tierLabel: "加碼機會", color: "#4ade80", bg: "#052e16", border: "#14532d",
-             actionText: action?.text ?? "續抱／可加碼", lvl };
-  const t = DECISION_TIERS[lvl] || DECISION_TIERS[0];
-  return { icon: t.icon, tierLabel: t.label, color: t.color, bg: t.bg, border: t.border,
-           actionText: action?.text ?? "—", lvl };
+    return { icon: "🎯", tierLabel: t("加碼機會"), color: "#4ade80", bg: "#052e16", border: "#14532d",
+             actionText: t(action?.text ?? "續抱／可加碼"), lvl };
+  const tier = DECISION_TIERS[lvl] || DECISION_TIERS[0];
+  return { icon: tier.icon, tierLabel: t(tier.label), color: tier.color, bg: tier.bg, border: tier.border,
+           actionText: action?.text ? t(action.text) : "—", lvl };
 }
 
 // ── 綜合結論 v2 (decision verdict) ─────────────────────────────────────────────
@@ -593,39 +605,39 @@ function getDecisionVerdict(p) {
     if (sellingVol) fall++; else if (dryVol) bottom++;
     if (bl === "弱勢貼下軌") fall++;
     else if (/超賣|回檔測下軌/.test(bl) || /量縮/.test(vTag)) bottom++;
-    if (fall > bottom)      { phase = "還在殺";     phaseColor = "#f87171"; phaseIcon = "🔻"; }
-    else if (bottom > fall) { phase = "可能落底";   phaseColor = "#38bdf8"; phaseIcon = "🩹"; }
-    else                    { phase = "續弱待觀察"; phaseColor = "#fbbf24"; phaseIcon = "⏳"; }
+    if (fall > bottom)      { phase = tk("還在殺");     phaseColor = "#f87171"; phaseIcon = "🔻"; }
+    else if (bottom > fall) { phase = tk("可能落底");   phaseColor = "#38bdf8"; phaseIcon = "🩹"; }
+    else                    { phase = tk("續弱待觀察"); phaseColor = "#fbbf24"; phaseIcon = "⏳"; }
   }
 
   // ── 主因：單一最重的驅動 ──
   let reason;
-  if (ma60Label === "明顯轉弱") reason = "跌破季線逾10%";
-  else if (structKey === "BROKE") reason = "HL結構確認跌破";
-  else if (maSignal === "BEARISH") reason = "均線空頭排列";
-  else if (ma60Label === "站不回") reason = "反彈被季線壓回";
-  else if (ma60Label === "跌破待確認") reason = "跌破季線5–10%";
-  else if (maSignal === "TURNING") reason = "MA20走平下彎";
-  else if (structKey === "WARN") reason = "HL跌破待確認";
-  else if (maSignal === "WEAKENING") reason = "短線跌破MA20";
-  else reason = addSignal?.key === "ADD" ? "上升結構右側買點" : "趨勢健康";
+  if (ma60Label === "明顯轉弱") reason = t("跌破季線逾10%");
+  else if (structKey === "BROKE") reason = t("HL結構確認跌破");
+  else if (maSignal === "BEARISH") reason = t("均線空頭排列");
+  else if (ma60Label === "站不回") reason = t("反彈被季線壓回");
+  else if (ma60Label === "跌破待確認") reason = t("跌破季線5–10%");
+  else if (maSignal === "TURNING") reason = t("MA20走平下彎");
+  else if (structKey === "WARN") reason = t("HL跌破待確認");
+  else if (maSignal === "WEAKENING") reason = t("短線跌破MA20");
+  else reason = addSignal?.key === "ADD" ? t("上升結構右側買點") : t("趨勢健康");
 
   // ── 動作文字：Satellite 汰弱時依 phase 微調 ──
-  let actionText = baseAction?.text ?? "—";
+  let actionText = baseAction?.text ? t(baseAction.text) : "—";
   if (posType === "Satellite" && lvl >= 3) {
-    if (phase === "可能落底") actionText = "先別追殺 · 等落底訊號再決定";
-    else if (phase === "還在殺") actionText = "續弱優先出場 · 不接刀";
+    if (phase === "可能落底") actionText = t("先別追殺 · 等落底訊號再決定");
+    else if (phase === "還在殺") actionText = t("續弱優先出場 · 不接刀");
   }
 
   // tier (加碼機會蓋過防守)
   let tier;
   if (addSignal && addSignal.key === "ADD")
-    tier = { icon: "🎯", label: "加碼機會", color: "#4ade80", bg: "#052e16", border: "#14532d" };
+    tier = { icon: "🎯", label: tk("加碼機會"), color: "#4ade80", bg: "#052e16", border: "#14532d" };
   else tier = DECISION_TIERS[lvl] || DECISION_TIERS[0];
 
   return {
-    lvl, severity: sev, phase, phaseColor, phaseIcon, reason, actionText,
-    icon: tier.icon, tierLabel: tier.label, color: tier.color, bg: tier.bg, border: tier.border,
+    lvl, severity: sev, phase: phase && t(phase), phaseColor, phaseIcon, reason, actionText,
+    icon: tier.icon, tierLabel: t(tier.label), color: tier.color, bg: tier.bg, border: tier.border,
   };
 }
 
@@ -663,17 +675,17 @@ function getVolStatus(volMA5, volMA20, prices5) {
 
   // 價漲量縮：最該注意的組合
   if (priceUp && shrinking)
-    return { ratio, ret5, flag: "PUVD", icon: "⚠️", label: "價漲量縮", color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a" };
+    return { ratio, ret5, flag: "PUVD", icon: "⚠️", label: tk("價漲量縮"), color: "#fbbf24", bg: "#2a1d05", border: "#5c3d0a" };
   // 價跌放量：殺盤，另一個警訊
   if (priceDown && surging)
-    return { ratio, ret5, flag: "PDVU", icon: "🔴", label: "價跌放量", color: "#f87171", bg: "#450a0a", border: "#7f1d1d" };
+    return { ratio, ret5, flag: "PDVU", icon: "🔴", label: tk("價跌放量"), color: "#f87171", bg: "#450a0a", border: "#7f1d1d" };
   if (priceUp && surging)
-    return { ratio, ret5, flag: "PUVU", icon: "🟢", label: "價漲量增", color: "#4ade80", bg: "#052e16", border: "#14532d" };
+    return { ratio, ret5, flag: "PUVU", icon: "🟢", label: tk("價漲量增"), color: "#4ade80", bg: "#052e16", border: "#14532d" };
   if (shrinking)
-    return { ratio, ret5, flag: "VD", icon: "🟡", label: "量縮", color: "#eab308", bg: "#422006", border: "#78350f" };
+    return { ratio, ret5, flag: "VD", icon: "🟡", label: tk("量縮"), color: "#eab308", bg: "#422006", border: "#78350f" };
   if (surging)
-    return { ratio, ret5, flag: "VU", icon: "🔵", label: "放量", color: "#38bdf8", bg: "#082f49", border: "#0c4a6e" };
-  return { ratio, ret5, flag: "FLAT", icon: "⚪", label: "量平", color: "#94a3b8", bg: "#1e293b", border: "#334155" };
+    return { ratio, ret5, flag: "VU", icon: "🔵", label: tk("放量"), color: "#38bdf8", bg: "#082f49", border: "#0c4a6e" };
+  return { ratio, ret5, flag: "FLAT", icon: "⚪", label: tk("量平"), color: "#94a3b8", bg: "#1e293b", border: "#334155" };
 }
 
 const GROUP_COLORS = [
