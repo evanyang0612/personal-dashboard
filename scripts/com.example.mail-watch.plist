@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  重要郵件通知 (scripts/mail-watch.js)：每 30 分鐘讀個人 Gmail 新信，🔴 馬上推 Telegram、🟡 08:00 / 18:00 整理。安裝：
+    cp scripts/com.example.mail-watch.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.mail-watch.plist
+  手動跑一次：launchctl kickstart -k gui/$(id -u)/com.example.mail-watch
+  Mac 睡眠時不會跑，醒來後下一個 30 分鐘會補 (網路還沒好就安靜跳過)。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.mail-watch</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/node</string>
+        <string>/Users/YOU/stock-dashboard/scripts/mail-watch.js</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/stock-dashboard</string>
+    <key>StartInterval</key>
+    <integer>1800</integer>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/Library/Logs/mail-watch.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/Library/Logs/mail-watch.log</string>
+</dict>
+</plist>

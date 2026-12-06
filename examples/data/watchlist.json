@@ -1,0 +1,30 @@
+[
+  {
+    "ticker": "AMD",
+    "yahoo": "AMD",
+    "name": "Advanced Micro Devices",
+    "group": "Semis",
+    "notes": ""
+  },
+  {
+    "ticker": "GOOGL",
+    "yahoo": "GOOGL",
+    "name": "Alphabet",
+    "group": "Software",
+    "notes": ""
+  },
+  {
+    "ticker": "8035",
+    "yahoo": "8035.T",
+    "name": "東京エレクトロン Tokyo Electron",
+    "group": "Semi Equipment",
+    "notes": ""
+  },
+  {
+    "ticker": "2454",
+    "yahoo": "2454.TW",
+    "name": "聯發科 MediaTek",
+    "group": "Semis",
+    "notes": ""
+  }
+]

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: #0b0f19; color: #e2e8f0; font-family: "DM Sans", sans-serif; }
+      .mono { font-family: "JetBrains Mono", monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Cash / transactions / watchlist / benchmarks + fallback PORTFOLIO -->
+    <script src="portfolio.js"></script>
+    <!-- Live holdings from broker APIs (overrides the fallback PORTFOLIO above);
+         if the feed is missing this is a no-op and the fallback stays. -->
+    <script src="/portfolio.holdings.js"></script>
+    <!-- Watchlist from public/data/watchlist.json (edited from the dashboard) -->
+    <script src="/watchlist.js"></script>
+    <!-- React app：依序載入 (後面的檔案用得到前面定義的東西；app.jsx 最後才 render)。
+         不用建置步驟，瀏覽器裡的 Babel 依順序轉譯執行。 -->
+    <script src="i18n-en.js"></script>
+    <script src="quotes.js"></script>
+    <script src="residency.js"></script>
+    <script src="calgrid.js"></script>
+    <script type="text/babel" src="src/core.jsx"></script>
+    <script type="text/babel" src="src/i18n.jsx"></script>
+    <script type="text/babel" src="src/indicators.jsx"></script>
+    <script type="text/babel" src="src/networth-chart.jsx"></script>
+    <script type="text/babel" src="src/market-cards.jsx"></script>
+    <script type="text/babel" src="src/home.jsx"></script>
+    <script type="text/babel" src="src/mail.jsx"></script>
+    <script type="text/babel" src="src/music.jsx"></script>
+    <script type="text/babel" src="src/weather.jsx"></script>
+    <script type="text/babel" src="src/calendar.jsx"></script>
+    <script type="text/babel" src="src/todos.jsx"></script>
+    <script type="text/babel" src="src/news.jsx"></script>
+    <script type="text/babel" src="src/spending.jsx"></script>
+    <script type="text/babel" src="src/quotes.jsx"></script>
+    <script type="text/babel" src="src/residency.jsx"></script>
+    <!-- 私人模組 (交易建議 / 長線計分卡)：server.js 依 public/src/private/ 有哪些檔案代換這一行；開源版是空的 -->
+    <!-- PRIVATE_SCRIPTS -->
+    <script type="text/babel" src="src/app.jsx"></script>
+    <!-- Auto-refresh holdings from brokers on page open (background) -->
+    <script src="refresh.js"></script>
+  </body>
+</html>

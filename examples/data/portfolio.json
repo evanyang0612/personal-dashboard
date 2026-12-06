@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-01-01T09:00:00",
+  "as_of": "20260101",
+  "base_currency": "USD",
+  "total_market_value_usd": 101496.0,
+  "cash": {
+    "Interactive Brokers": {
+      "USD": 5000.0,
+      "JPY": 300000.0
+    },
+    "Demo Broker TW": {
+      "TWD": 200000.0
+    }
+  },
+  "positions": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc",
+      "qty": 50,
+      "broker": "Interactive Brokers",
+      "currency": "USD",
+      "fx_rate": 1,
+      "avg_cost_local": 180,
+      "cost_basis_local": 9000,
+      "cost_basis_usd": 9000,
+      "market_value_local": 11600,
+      "market_value_usd": 11600,
+      "mark_price": 232,
+      "unrealized_pnl_local": 2600,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp",
+      "qty": 80,
+      "broker": "Interactive Brokers",
+      "currency": "USD",
+      "fx_rate": 1,
+      "avg_cost_local": 95,
+      "cost_basis_local": 7600,
+      "cost_basis_usd": 7600,
+      "market_value_local": 14240,
+      "market_value_usd": 14240,
+      "mark_price": 178,
+      "unrealized_pnl_local": 6640,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft Corp",
+      "qty": 20,
+      "broker": "Interactive Brokers",
+      "currency": "USD",
+      "fx_rate": 1,
+      "avg_cost_local": 390,
+      "cost_basis_local": 7800,
+      "cost_basis_usd": 7800,
+      "market_value_local": 9400,
+      "market_value_usd": 9400,
+      "mark_price": 470,
+      "unrealized_pnl_local": 1600,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "SGOV",
+      "name": "iShares 0-3 Month Treasury Bond ETF",
+      "qty": 100,
+      "broker": "Interactive Brokers",
+      "currency": "USD",
+      "fx_rate": 1,
+      "avg_cost_local": 100.4,
+      "cost_basis_local": 10040.0,
+      "cost_basis_usd": 10040.0,
+      "market_value_local": 10060.0,
+      "market_value_usd": 10060.0,
+      "mark_price": 100.6,
+      "unrealized_pnl_local": 20.0,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "7203.T",
+      "name": "Toyota Motor",
+      "qty": 300,
+      "broker": "Interactive Brokers",
+      "currency": "JPY",
+      "fx_rate": 0.0066,
+      "avg_cost_local": 2650,
+      "cost_basis_local": 795000,
+      "cost_basis_usd": 5247.0,
+      "market_value_local": 870000,
+      "market_value_usd": 5742.0,
+      "mark_price": 2900,
+      "unrealized_pnl_local": 75000,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "6758.T",
+      "name": "Sony Group",
+      "qty": 200,
+      "broker": "Interactive Brokers",
+      "currency": "JPY",
+      "fx_rate": 0.0066,
+      "avg_cost_local": 3100,
+      "cost_basis_local": 620000,
+      "cost_basis_usd": 4092.0,
+      "market_value_local": 740000,
+      "market_value_usd": 4884.0,
+      "mark_price": 3700,
+      "unrealized_pnl_local": 120000,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "2330.TW",
+      "name": "台積電",
+      "qty": 1000,
+      "broker": "Demo Broker TW",
+      "currency": "TWD",
+      "fx_rate": 0.031,
+      "avg_cost_local": 780,
+      "cost_basis_local": 780000,
+      "cost_basis_usd": 24180.0,
+      "market_value_local": 1050000,
+      "market_value_usd": 32550.0,
+      "mark_price": 1050,
+      "unrealized_pnl_local": 270000,
+      "conid": "",
+      "isin": ""
+    },
+    {
+      "symbol": "2317.TW",
+      "name": "鴻海",
+      "qty": 2000,
+      "broker": "Demo Broker TW",
+      "currency": "TWD",
+      "fx_rate": 0.031,
+      "avg_cost_local": 170,
+      "cost_basis_local": 340000,
+      "cost_basis_usd": 10540.0,
+      "market_value_local": 420000,
+      "market_value_usd": 13020.0,
+      "mark_price": 210,
+      "unrealized_pnl_local": 80000,
+      "conid": "",
+      "isin": ""
+    }
+  ],
+  "brokers": {
+    "Interactive Brokers": {
+      "status": "ok",
+      "last_ok": "2026-01-01T09:00:00"
+    },
+    "Demo Broker TW": {
+      "status": "ok",
+      "last_ok": "2026-01-01T09:00:00"
+    }
+  }
+}

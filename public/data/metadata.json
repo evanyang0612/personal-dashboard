@@ -1,0 +1,59 @@
+{
+  "_comment": "Hand-maintained classification the broker API cannot provide. Keyed by ticker (symbol without market suffix). New tickers not listed here fall back to `defaults` and are flagged in the UI. `assetClass: \"cash\"` marks a cash-equivalent (short-duration bond / box-spread ETF): it is kept out of the stock buckets, group allocation and MA/Weinstein signals, and shown as its own asset class next to cash.",
+  "defaults": {
+    "posType": "Satellite",
+    "group": "Unclassified",
+    "trade": "long"
+  },
+  "tickers": {
+    "AAPL": {
+      "posType": "Core",
+      "group": "Consumer Tech",
+      "name": "Apple",
+      "market": "US"
+    },
+    "NVDA": {
+      "posType": "Core",
+      "group": "Semis",
+      "name": "NVIDIA",
+      "market": "US"
+    },
+    "MSFT": {
+      "posType": "Core",
+      "group": "Software",
+      "name": "Microsoft",
+      "market": "US"
+    },
+    "SGOV": {
+      "posType": "Core",
+      "group": "Cash-like",
+      "name": "iShares 0-3 Month Treasury Bond ETF",
+      "market": "US",
+      "assetClass": "cash"
+    },
+    "7203": {
+      "posType": "Satellite",
+      "group": "Autos",
+      "name": "トヨタ Toyota",
+      "market": "JPN"
+    },
+    "6758": {
+      "posType": "Satellite",
+      "group": "Consumer Tech",
+      "name": "ソニー Sony",
+      "market": "JPN"
+    },
+    "2330": {
+      "posType": "Core",
+      "group": "Foundry",
+      "name": "台積電 TSMC",
+      "market": "TW"
+    },
+    "2317": {
+      "posType": "Satellite",
+      "group": "EMS",
+      "name": "鴻海 Hon Hai",
+      "market": "TW"
+    }
+  }
+}

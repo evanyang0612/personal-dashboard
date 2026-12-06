@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每日從 Gmail 抓信用卡電子帳單 → 支出頁 (scripts/spending-mail.js)。安裝：
+    cp scripts/com.example.spending-mail.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.spending-mail.plist
+
+  手動觸發一次：
+    launchctl kickstart -k gui/$(id -u)/com.example.spending-mail
+
+  08:30 (Asia/Tokyo)。沒有新帳單就安靜結束；有新增交易才推 Telegram。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.spending-mail</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/node</string>
+        <string>/Users/YOU/stock-dashboard/scripts/spending-mail.js</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/stock-dashboard</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/Library/Logs/spending-mail.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/Library/Logs/spending-mail.log</string>
+</dict>
+</plist>

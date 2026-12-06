@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每日早報 (scripts/news.js)：股市 / 科技重大新聞摘要推 Telegram。安裝：
+    cp scripts/com.example.stock-news.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.stock-news.plist
+
+  手動觸發一次：
+    launchctl kickstart -k gui/$(id -u)/com.example.stock-news
+
+  08:00 (機器時區 Asia/Tokyo)：美股收盤後兩小時、台股開盤前。Mac 睡眠時錯過的
+  排程會在喚醒後補跑一次 (launchd StartCalendarInterval 的行為)。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.stock-news</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/node</string>
+        <string>/Users/YOU/stock-dashboard/scripts/news.js</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/stock-dashboard</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/Library/Logs/stock-news.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/Library/Logs/stock-news.log</string>
+</dict>
+</plist>

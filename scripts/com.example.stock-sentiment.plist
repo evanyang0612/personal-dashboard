@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每日散戶情緒 (scripts/sentiment.js)。安裝：
+    cp scripts/com.example.stock-sentiment.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.stock-sentiment.plist
+
+  手動觸發一次：
+    launchctl kickstart -k gui/$(id -u)/com.example.stock-sentiment
+
+  07:15 (機器時區 Asia/Tokyo)：美股已收盤、台股未開盤，PTT 與 Reddit 都累積了
+  前一個交易日完整的討論。排在 07:30 停損推播之前，兩支互不依賴。
+  只有進入極端區 (≤25 / ≥75) 才推 Telegram；平常只更新儀表板。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.stock-sentiment</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/node</string>
+        <string>/Users/YOU/stock-dashboard/scripts/sentiment.js</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/stock-dashboard</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>7</integer>
+        <key>Minute</key>
+        <integer>15</integer>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/Library/Logs/stock-sentiment.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/Library/Logs/stock-sentiment.log</string>
+</dict>
+</plist>

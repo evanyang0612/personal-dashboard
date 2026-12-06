@@ -1,0 +1,9 @@
+{
+  "_說明": "天氣 (lib/weather.js)。home = 平常所在地；Mac 系統時區跟 home.tz 不同時自動換城市",
+  "home": {
+    "name": "Tokyo",
+    "lat": 35.6762,
+    "lon": 139.6503,
+    "tz": "Asia/Tokyo"
+  }
+}
