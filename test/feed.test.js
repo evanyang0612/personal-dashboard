@@ -30,8 +30,18 @@ test("brokerAlerts：只列出不是 ok 的券商，給 dashboard 顯示警告",
     "玉山證券": { status: "missing", last_ok: null, error: "login failed" },
   } };
   assert.deepStrictEqual(F.brokerAlerts(feed, MAP), [
-    { broker: "Schwab", status: "stale", lastOk: "2026-11-19T09:00:00", error: "token expired" },
-    { broker: "E.SUN", status: "missing", lastOk: null, error: "login failed" },
+    { broker: "Schwab", status: "stale", lastOk: "2026-11-19T09:00:00", error: "token expired", reason: "auth" },
+    { broker: "E.SUN", status: "missing", lastOk: null, error: "login failed", reason: "other" },
   ]);
   assert.deepStrictEqual(F.brokerAlerts({}, MAP), []);
+});
+
+test("failReason：維護中 / 授權問題 / 其他 — 不再一律說成授權過期", () => {
+  assert.strictEqual(F.failReason("AGA0000: 系統維護暫停登入。系統於 08:00 ~ 13:00 進行維護作業"), "maintenance");
+  assert.strictEqual(F.failReason("HTTP 503: scheduled maintenance"), "maintenance");
+  assert.strictEqual(F.failReason("refresh token expired"), "auth");
+  assert.strictEqual(F.failReason("HTTP 401: Unauthorized"), "auth");
+  assert.strictEqual(F.failReason("invalid_grant"), "auth");
+  assert.strictEqual(F.failReason("HTTP 500: Internal error"), "other");
+  assert.strictEqual(F.failReason(null), "other");
 });

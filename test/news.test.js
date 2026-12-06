@@ -168,3 +168,12 @@ test("mergeArchive：同一天覆蓋、新的在前、只留 keep 天、舊檔�
   assert.deepStrictEqual(N.mergeArchive({ days: "bad" }, d("2026-11-25", "a")).days, [d("2026-11-25", "a")]);
   assert.deepStrictEqual(N.mergeArchive(prev, d("2026-11-25", "z")).days.map((x) => x.date), ["2026-11-25", "2026-11-24", "2026-11-23", "2026-11-22"]);
 });
+
+test("needsRun：08:00 以後、今天還沒有摘要才跑 (補跑錯過的早報)", () => {
+  const days = [{ date: "2026-12-05" }];
+  assert.strictEqual(N.needsRun(days, "2026-12-06", 9), true);
+  assert.strictEqual(N.needsRun(days, "2026-12-06", 7), false); // 還沒 08:00
+  assert.strictEqual(N.needsRun([{ date: "2026-12-06" }, ...days], "2026-12-06", 15), false); // 今天做過了
+  assert.strictEqual(N.needsRun([], "2026-12-06", 8), true);
+  assert.strictEqual(N.needsRun(null, "2026-12-06", 8), true);
+});

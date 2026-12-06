@@ -8,8 +8,10 @@
   手動觸發一次：
     launchctl kickstart -k gui/$(id -u)/com.example.stock-news
 
-  08:00 (機器時區 Asia/Tokyo)：美股收盤後兩小時、台股開盤前。Mac 睡眠時錯過的
-  排程會在喚醒後補跑一次 (launchd StartCalendarInterval 的行為)。
+  每 30 分鐘叫一次 --catch-up：08:00 (機器時區) 以後、今天還沒有摘要才真的跑
+  (美股收盤後、台股開盤前)，所以 Mac 闔蓋睡著錯過 08:00 時，打開電腦就會補上。
+  caffeinate -i 讓 Mac 在跑的那一兩分鐘不要睡回去 (只醒幾秒的 DarkWake 會讓抓新聞、
+  Claude 請求逾時)。
 -->
 <plist version="1.0">
 <dict>
@@ -18,20 +20,18 @@
 
     <key>ProgramArguments</key>
     <array>
+        <string>/usr/bin/caffeinate</string>
+        <string>-i</string>
         <string>/usr/local/bin/node</string>
         <string>/Users/YOU/stock-dashboard/scripts/news.js</string>
+        <string>--catch-up</string>
     </array>
 
     <key>WorkingDirectory</key>
     <string>/Users/YOU/stock-dashboard</string>
 
-    <key>StartCalendarInterval</key>
-    <dict>
-        <key>Hour</key>
-        <integer>8</integer>
-        <key>Minute</key>
-        <integer>0</integer>
-    </dict>
+    <key>StartInterval</key>
+    <integer>1800</integer>
     <key>RunAtLoad</key>
     <false/>
 

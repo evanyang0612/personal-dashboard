@@ -861,7 +861,10 @@ const I18N_EN_UI = {
   "裂縫（最弱的環節，通常先出事）": "Cracks (the weakest links, usually break first)",
   "抓取失敗，持股停在 {at}": "Fetch failed — holdings frozen as of {at}",
   "抓取失敗，目前沒有這家的持股資料": "Fetch failed — no holdings data for this broker",
-  "通常是授權過期，跑 schwab_auth.py 重新授權": "usually an expired token — run schwab_auth.py to re-authorize",
+  "券商系統維護中，結束後按「更新」就會恢復": "broker system under maintenance — press Refresh once it's over",
+  "授權過期，跑 schwab_auth.py 重新授權": "authorization expired — run schwab_auth.py to re-authorize",
+  "登入失敗，要重新授權": "login failed — re-authorize",
+  "原因不明": "unknown reason",
   "散戶情緒": "Retail sentiment",
   "0 極度恐慌 – 100 極度貪婪 · 反指標 · 每天 07:15 更新，進入極端區才推播": "0 extreme fear – 100 extreme greed · contrarian · updated daily at 07:15, alerts only in extreme zones",
 };

@@ -11,6 +11,7 @@
     node scripts/news.js            # 正常跑
     node scripts/news.js --dry-run  # 只印出訊息，不送
     node scripts/news.js --hours=36 # 時間窗 (預設 24h)
+    node scripts/news.js --catch-up # 補跑模式 (launchd 每 30 分鐘)：08:00 前或今天已經有摘要就直接結束
     node scripts/news.js --no-push  # 只更新面板 (public/data/news.json)，不推 Telegram
 
   結果同時寫進 public/data/news.json (保留 14 天)，面板「📰 新聞」頁讀這個檔。
@@ -33,6 +34,7 @@ const ROOT = path.join(__dirname, "..");
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry-run");
 const NO_PUSH = args.includes("--no-push");
+const CATCH_UP = args.includes("--catch-up"); // 今天已經有摘要 (或還沒 08:00) 就直接結束
 const PAGE_FILE = path.join(ROOT, "public", "data", "news.json");
 const HOURS = Number((args.find((a) => a.startsWith("--hours=")) || "").split("=")[1]) || 24;
 const UA = "Mozilla/5.0 (stock-dashboard personal news digest)";
@@ -280,9 +282,16 @@ async function main() {
   log("已推送");
 }
 
-main().catch(async (e) => {
+function alreadyDone() {
+  if (!CATCH_UP) return false;
+  let days = [];
+  try { days = JSON.parse(fs.readFileSync(PAGE_FILE, "utf8")).days; } catch {}
+  return !N.needsRun(days, localDate(), new Date().getHours());
+}
+
+(alreadyDone() ? Promise.resolve() : main()).catch(async (e) => {
   log("失敗", e.stack || e);
-  if (!DRY_RUN) {
+  if (!DRY_RUN && !NO_PUSH) {
     try { await sendTelegram(`<b>📰 今日早報失敗</b>\n${N.esc(e.message)}`); } catch {}
   }
   process.exit(1);

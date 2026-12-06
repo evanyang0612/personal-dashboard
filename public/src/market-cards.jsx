@@ -731,7 +731,11 @@ function FeedAlerts({ alerts }) {
           ⚠️ {a.broker} {a.status === "stale"
             ? t("抓取失敗，持股停在 {at}", { at: when(a.lastOk) })
             : t("抓取失敗，目前沒有這家的持股資料")}
-          {/schwab/i.test(a.broker) && <span style={{ fontWeight: 400, color: "#94a3b8" }}> · {t("通常是授權過期，跑 schwab_auth.py 重新授權")}</span>}
+          <span style={{ fontWeight: 400, color: "#94a3b8" }}> · {
+            a.reason === "maintenance" ? t("券商系統維護中，結束後按「更新」就會恢復")
+            : a.reason === "auth" ? (/schwab/i.test(a.broker) ? t("授權過期，跑 schwab_auth.py 重新授權") : t("登入失敗，要重新授權"))
+            : String(a.error || t("原因不明")).slice(0, 120)
+          }</span>
         </div>
       ))}
     </div>
