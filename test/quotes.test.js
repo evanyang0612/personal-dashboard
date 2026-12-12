@@ -34,3 +34,12 @@ test("quoteOfDay：同一天固定、隔天換下一句、跨月跨年連續、�
   const i = quoteOfDay("2026-11-27");
   assert.ok(i >= 0 && i < QUOTES.length);
 });
+
+test("卡內基：至少 8 句、出處都以「卡內基」開頭 (名言頁靠這個分類)、都是英文原文", () => {
+  const c = QUOTES.filter((q) => q.by.startsWith("卡內基"));
+  assert.ok(c.length >= 8, `只有 ${c.length} 句`);
+  for (const q of c) {
+    assert.strictEqual(q.orig, "en", q.en);
+    assert.ok(q.byEn.startsWith("Dale Carnegie"), q.byEn);
+  }
+});

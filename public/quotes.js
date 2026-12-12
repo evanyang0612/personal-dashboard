@@ -31,6 +31,19 @@ const QUOTES = [
   { zh: "君子之交淡若水，小人之交甘若醴。", plain: "君子之間的交往清淡得像水，小人之間的交往甜膩得像甜酒。", en: "The friendship of the noble is plain as water; the friendship of the petty is sweet as wine.", by: "《莊子・山木》", byEn: "Zhuangzi, “The Mountain Tree”" },
   { zh: "泉涸，魚相與處於陸，相呴以濕，相濡以沫，不如相忘於江湖。", plain: "泉水乾了，魚一起困在陸地上，互相吐氣來濕潤對方，互相用口沫沾濕對方，倒不如在江湖裡自在悠游、彼此相忘。", en: "When the spring dries up, fish huddle on land, moistening each other with breath and foam. Better to forget each other in the rivers and lakes.", by: "《莊子・大宗師》", byEn: "Zhuangzi, “The Great and Venerable Teacher”" },
 
+  // ── 卡內基 (Dale Carnegie)：《人性的弱點》= How to Win Friends and Influence People；《人性的優點》= How to Stop Worrying and Start Living ──
+  { zh: "任何傻子都會批評、指責和抱怨——而大多數傻子也正是這麼做的。", orig: "en", en: "Any fool can criticize, condemn and complain — and most fools do.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "與人相處時要記住，我們面對的不是講邏輯的生物，而是有情緒的生物。", orig: "en", en: "When dealing with people, remember you are not dealing with creatures of logic, but with creatures of emotion.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "真心關心別人，兩個月內交到的朋友，比花兩年想讓別人關心你交到的還多。", orig: "en", en: "You can make more friends in two months by becoming interested in other people than you can in two years by trying to get other people interested in you.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "記住，一個人的名字，對他來說是任何語言中最甜美、最重要的聲音。", orig: "en", en: "Remember that a person's name is to that person the sweetest and most important sound in any language.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "在爭論中獲勝的唯一方法，就是避免爭論。", orig: "en", en: "The only way to get the best of an argument is to avoid it.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "如果你錯了，就迅速而坦率地承認。", orig: "en", en: "If you are wrong, admit it quickly and emphatically.", by: "卡內基《人性的弱點》", byEn: "Dale Carnegie, How to Win Friends and Influence People" },
+  { zh: "活在「完全獨立的今天」裡。", orig: "en", en: "Live in day-tight compartments.", by: "卡內基《人性的優點》", byEn: "Dale Carnegie, How to Stop Worrying and Start Living" },
+  { zh: "替你的憂慮設一張「停損單」：決定一件事值得多少煩惱，超過就不再給它更多。", orig: "en", en: "Put a “stop-loss” order on your worries. Decide just how much anxiety a thing may be worth — and refuse to give it any more.", by: "卡內基《人性的優點》", byEn: "Dale Carnegie, How to Stop Worrying and Start Living" },
+  { zh: "不要去鋸木屑。（過去的事已經鋸完了，不必再鋸一次。）", orig: "en", en: "Don't try to saw sawdust.", by: "卡內基《人性的優點》", byEn: "Dale Carnegie, How to Stop Worrying and Start Living" },
+  { zh: "接受無法避免的事實。", orig: "en", en: "Cooperate with the inevitable.", by: "卡內基《人性的優點》", byEn: "Dale Carnegie, How to Stop Worrying and Start Living" },
+  { zh: "數算你的幸福，而不是你的煩惱。", orig: "en", en: "Count your blessings — not your troubles.", by: "卡內基《人性的優點》", byEn: "Dale Carnegie, How to Stop Worrying and Start Living" },
+
   // ── 其他 ──
   { zh: "智者一開始就做的事，愚者到最後才做。", orig: "en", en: "What the wise man does in the beginning, the fool does in the end.", by: "Warren Buffett 常引用（源自 Baltasar Gracián）", byEn: "Often quoted by Warren Buffett (after Baltasar Gracián)" },
 ];

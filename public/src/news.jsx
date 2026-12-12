@@ -14,7 +14,7 @@ function NewsView() {
   const sub = { fontSize: 11, color: "#64748b" };
   if (err) return <div style={{ ...box, marginBottom: 20, fontSize: 13, color: "#94a3b8" }}>{err}{t("。每天 08:00 自動產生；手動：")}<code>node scripts/news.js --no-push</code></div>;
   if (!data) return <div style={{ ...sub, marginBottom: 20 }}>{t("載入中…")}</div>;
-  const days = data.days || [];
+  const days = (data.days || []).slice(0, 3); // 只看近三天
   const day = days[idx];
   if (!day) return <div style={{ ...box, marginBottom: 20, fontSize: 13, color: "#94a3b8" }}>{t("還沒有新聞。")}</div>;
   const time = new Date(day.generatedAt).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });

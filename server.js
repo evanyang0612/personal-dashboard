@@ -1120,15 +1120,46 @@ async function syncTodos({ force = false } = {}) {
   }
   const next = todos.prune(todos.syncAuto(st, auto, { now: Date.now(), newId: newTodoId }), Date.now());
   if (JSON.stringify(next) !== JSON.stringify(st)) saveTodos(next);
+  await sendDueReminders(today);
+}
+
+// 截止日提醒 (一週前、三天前、當天) → Telegram；只在 08:00–22:00 發，半夜到的點等早上補發。送成功才記下來
+async function sendTelegramText(text) {
+  const token = require("./lib/keychain").getSecret("TELEGRAM_BOT_TOKEN");
+  let chat = process.env.TELEGRAM_CHAT_ID;
+  if (!chat) {
+    try { chat = (fs.readFileSync(path.join(__dirname, ".env"), "utf8").match(/^\s*TELEGRAM_CHAT_ID\s*=\s*["']?([^"'\s]+)/m) || [])[1]; } catch {}
+  }
+  if (!token || !chat) throw new Error("沒有 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID");
+  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }),
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(`Telegram：${j.description}`);
+}
+async function sendDueReminders(today) {
+  const h = new Date().getHours();
+  if (h < 8 || h >= 22) return;
+  for (const r of todos.dueReminders(loadTodos(), today)) {
+    try {
+      await sendTelegramText(todos.dueReminderText(r.item, r.daysLeft));
+      saveTodos(todos.markReminded(loadTodos(), r.id, r.offset));
+      console.log(`[todos] 提醒 ${r.item.title} (還有 ${r.daysLeft} 天)`);
+    } catch (e) { console.error("[todos] 提醒失敗：", e.message); return; }
+  }
 }
 
 // ── 行事曆 (lib/calendar.js)：Google 日曆「iCal 私密網址」，唯讀。網址在鑰匙圈 ──
 const CALENDARS = [{ name: "個人", secret: "GCAL_ICS_PERSONAL" }, { name: "公司", secret: "GCAL_ICS_WORK" }];
 const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// 快取：記憶體 + 硬碟 (data/calendar/，不進版控)。過期 (15 分鐘) 時先回舊的、背景再更新，
+// 所以面板打開不用等 Google；server 重開也直接讀硬碟那份。
 const icsCache = {}; // secret → { at, text }
-async function fetchIcs(secret) {
-  const c = icsCache[secret];
-  if (c && Date.now() - c.at < 15 * 60 * 1000) return c.text;
+const icsRefreshing = {}; // secret → Promise (同時只抓一次)
+const ICS_DIR = path.join(__dirname, "data", "calendar");
+const ICS_TTL = 15 * 60 * 1000;
+async function downloadIcs(secret) {
   const url = require("./lib/keychain").getSecret(secret);
   if (!url) return null;
   const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
@@ -1136,7 +1167,28 @@ async function fetchIcs(secret) {
   const text = await r.text();
   if (!/BEGIN:VCALENDAR/.test(text)) throw new Error("回來的不是 iCal 格式");
   icsCache[secret] = { at: Date.now(), text };
+  try {
+    fs.mkdirSync(ICS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(ICS_DIR, secret + ".ics.tmp"), text);
+    fs.renameSync(path.join(ICS_DIR, secret + ".ics.tmp"), path.join(ICS_DIR, secret + ".ics"));
+  } catch {}
   return text;
+}
+function refreshIcs(secret) {
+  if (!icsRefreshing[secret]) icsRefreshing[secret] = downloadIcs(secret).finally(() => { delete icsRefreshing[secret]; });
+  return icsRefreshing[secret];
+}
+async function fetchIcs(secret) {
+  if (!icsCache[secret]) {
+    try {
+      const f = path.join(ICS_DIR, secret + ".ics");
+      icsCache[secret] = { at: fs.statSync(f).mtimeMs, text: fs.readFileSync(f, "utf8") };
+    } catch {}
+  }
+  const c = icsCache[secret];
+  if (!c) return refreshIcs(secret); // 第一次：只能等
+  if (Date.now() - c.at >= ICS_TTL) refreshIcs(secret).catch((e) => console.error(`[calendar] ${secret} 更新失敗：`, e.message));
+  return c.text;
 }
 // fromIso = 從哪天 0 點開始 (YYYY-MM-DD，本機時區)；沒給 = 今天。日曆頁的週/月檢視會往前看
 async function buildCalendar(days = 7, fromIso = null) {
@@ -1144,9 +1196,11 @@ async function buildCalendar(days = 7, fromIso = null) {
   const from = fromIso ? Date.parse(`${fromIso}T00:00:00`) : Date.parse(new Date(new Date().setHours(0, 0, 0, 0)).toISOString());
   const to = from + days * 86400000;
   const cals = [], events = [];
-  for (const c of CALENDARS) {
+  const texts = await Promise.all(CALENDARS.map((c) => fetchIcs(c.secret).then((text) => ({ text }), (error) => ({ error }))));
+  for (const [i, c] of CALENDARS.entries()) {
     try {
-      const text = await fetchIcs(c.secret);
+      if (texts[i].error) throw texts[i].error;
+      const text = texts[i].text;
       if (text == null) { cals.push({ name: c.name, configured: false }); continue; }
       events.push(...calendar.eventsBetween(text, from, to, { tz: LOCAL_TZ, cal: c.name }));
       cals.push({ name: c.name, configured: true, ok: true });
@@ -1681,8 +1735,8 @@ const server = http.createServer(async (req, res) => {
       const st = read("state.json", { items: [] });
       const handled = read("handled.json", {});
       const items = (st.items || []).slice().sort((a, b) => b.date - a.date)
-        .map((x) => ({ ...x, link: mailLib.gmailLink(x.thrid), handled: handled[x.id] || null }));
-      return { status: "ok", items, lastRunAt: Math.max(0, ...items.map((x) => x.at || 0)) || null };
+        .map((x) => ({ ...x, link: mailLib.gmailLink(x.thrid), handled: mailLib.handledAt(x, handled) }));
+      return { status: "ok", items, days: mailLib.byDay(items), lastRunAt: Math.max(0, ...items.map((x) => x.at || 0)) || null };
     };
     if (req.method === "GET") return reply(200, view());
     if (req.method === "POST") {
@@ -2330,5 +2384,9 @@ server.listen(PORT, HOST, () => {
   const runSync = () => syncTodos({ force: true }).catch((e) => console.error("[todos] 自動待辦同步失敗：", e.message));
   setTimeout(runSync, 60 * 1000);
   setInterval(runSync, 30 * 60 * 1000);
+  // 行程背景先抓好，面板打開就有
+  const warmCal = () => CALENDARS.forEach((c) => refreshIcs(c.secret).catch((e) => console.error(`[calendar] ${c.name} 更新失敗：`, e.message)));
+  setTimeout(warmCal, 5 * 1000);
+  setInterval(warmCal, ICS_TTL);
   console.log(`  Press Ctrl+C to stop.\n`);
 });

@@ -55,6 +55,7 @@ function SpendingView() {
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(null);
   const [year, setYear] = useState(null);
+  const [view, setView] = useState("month"); // 分頁：單月 / 全年
   const [hoverCat, setHoverCat] = useState(null);
   const [yearCat, setYearCat] = useState(null); // 全年圓餅點選的類別 → 列出那一年該類的消費
   const [yearSort, setYearSort] = useState("amount");
@@ -152,7 +153,7 @@ function SpendingView() {
       setManual({ ...EMPTY_MANUAL(), date: m.date, currency: m.currency, method: m.method });
       // 跳到剛記的那個月，馬上看得到
       const mon = m.date.slice(0, 7);
-      setYear(mon.slice(0, 4)); setMonth(mon); setFilter(null);
+      setYear(mon.slice(0, 4)); setMonth(mon); setFilter(null); setView("month");
       setMsg({ text: (m.id ? t("已修改：{s}", { s: `${m.date} ${m.desc}` }) : t("已記下：{s}", { s: `${m.date} ${m.desc}` })) });
     });
   };
@@ -164,7 +165,14 @@ function SpendingView() {
   return (
     <div style={{ marginBottom: 20 }}>
       {note}
-      <div style={secTitle}>{t("📅 全年")}</div>
+      <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+        {[["month", t("🗓 單月")], ["year", t("📅 全年")]].map(([k, v]) => (
+          <button key={k} onClick={() => setView(k)}
+            style={{ fontFamily: "inherit", fontSize: 13, fontWeight: 600, padding: "6px 16px", borderRadius: 8, cursor: "pointer",
+              border: "1px solid " + (view === k ? "#3b82f6" : "#334155"), background: view === k ? "#1e3a8a" : "transparent", color: view === k ? "#fff" : "#94a3b8" }}>{v}</button>
+        ))}
+      </div>
+      {view === "year" && (
       <div style={{ ...box, marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <select value={yr} onChange={(e) => pickYear(e.target.value)} style={ctl}>
@@ -229,8 +237,13 @@ function SpendingView() {
         )}
       </div>
 
-      <div style={{ ...secTitle, marginTop: 20 }}>
-        {t("🗓 單月")}
+      )}
+
+      {view === "month" && (<>
+      <div style={secTitle}>
+        <select value={yr} onChange={(e) => pickYear(e.target.value)} style={{ ...ctl, fontWeight: 400 }}>
+          {years.map((y) => <option key={y} value={y}>{t("{y} 年", { y })}</option>)}
+        </select>
         <select value={month || ""} onChange={(e) => { setMonth(e.target.value); setFilter(null); }} style={{ ...ctl, fontWeight: 400 }}>
           {data.months.filter((m) => m.startsWith(yr)).map((m) => <option key={m} value={m}>{monthName(m)}</option>)}
         </select>
@@ -386,6 +399,7 @@ function SpendingView() {
         </div>
         <div style={{ ...sub, marginTop: 8 }}>{t("黃字分類 = 這一筆手動指定過，不跟店家規則。💵 / 🏦 是手動記的現金 / 轉帳，可以 ✎ 修改或 ✕ 刪除。國外交易服務費跟著前一筆消費的分類。繳款、現金回饋不計入支出。外幣以入帳日匯率換算臺幣。")}</div>
       </div>
+      </>)}
     </div>
   );
 }

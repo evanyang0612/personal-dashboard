@@ -1,3 +1,17 @@
+// 期限：點一下跳出日曆選日期 (清空 = 沒有期限)；到期前 7 天、3 天、當天會推 Telegram 提醒
+function DueChip({ x, d, disabled, onSet }) {
+  const ref = useRef(null);
+  const open = () => { if (disabled) return; try { ref.current.showPicker(); } catch { ref.current.focus(); } };
+  return (
+    <span style={{ position: "relative", whiteSpace: "nowrap" }}>
+      <span onClick={open} title={t("點一下設定期限；到期前 7 天、3 天、當天會推 Telegram 提醒")}
+        style={{ fontSize: 12, cursor: "pointer", color: d ? d.c : "#334155" }}>{d ? d.t : t("期限")}</span>
+      <input ref={ref} type="date" value={x.due || ""} onChange={(e) => onSet(e.target.value)} tabIndex={-1}
+        style={{ position: "absolute", right: 0, top: 0, width: 1, height: 1, opacity: 0, border: 0, padding: 0, colorScheme: "dark" }} />
+    </span>
+  );
+}
+
 // ── 📌 待辦 (資料 /api/todos，存 data/todos.json；Telegram /todo、/todos 同一份) ──
 // 分類 (順序 = 面板顯示順序)；名稱用 tk 標記，render 時再 t()
 const TODO_LISTS = [["invest", tk("📈 投資")], ["life", tk("🏠 生活")], ["work", tk("💻 工作")]];
@@ -84,11 +98,12 @@ function TodoCard() {
               {x.source === "auto" && <span title={t("系統自動建立")} style={{ marginRight: 4 }}>🤖</span>}
               {x.title}
             </span>
-            {d && <span style={{ fontSize: 12, color: d.c, whiteSpace: "nowrap" }}>{d.t}</span>}
+            {x.source === "auto"
+              ? d && <span style={{ fontSize: 12, color: d.c, whiteSpace: "nowrap" }}>{d.t}</span>
+              : <DueChip x={x} d={d} disabled={busy} onSet={(due) => post({ action: "edit", id: x.id, due: due || null })} />}
             <button style={{ ...btn, color: doing(x) ? "#93c5fd" : "#94a3b8" }} disabled={busy}
               onClick={() => post({ action: "progress", id: x.id, progress: doing(x) ? "todo" : "doing" })}
               title={doing(x) ? t("改回尚未進行") : t("開始進行")}>{doing(x) ? "⏸" : "▶"}</button>
-            <button style={btn} disabled={busy} onClick={() => post({ action: "snooze", id: x.id, days: 1 })} title={t("延後一天")}>⏰ +1</button>
           </div>
         );
   };

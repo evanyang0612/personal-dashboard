@@ -176,6 +176,8 @@ function HomeView({ go, assets }) {
       </HomeTile>
       )}
 
+      {/* 今天、明天都沒有行程就不顯示 (礙眼) */}
+      {!(cal && cal.calendars.some((c) => c.configured) && !evToday.length && !evTomorrow.length) && (
       <HomeTile icon="📅" title={t("今天行程")} onClick={() => go("calendar")}>
         {!cal ? <div style={muted}>{t("載入中…")}</div>
           : !cal.calendars.some((c) => c.configured) ? <div style={muted}>{t("還沒設定日曆")}</div>
@@ -194,6 +196,7 @@ function HomeView({ go, assets }) {
             </>
           )}
       </HomeTile>
+      )}
 
       <HomeTile icon="📌" title={t("待辦")} onClick={() => go("todos")} accent={urgent.length ? "#f8717166" : undefined}>
         {!todo ? <div style={muted}>{t("載入中…")}</div> : (
@@ -212,8 +215,10 @@ function HomeView({ go, assets }) {
         )}
       </HomeTile>
 
-      <HomeTile icon="📧" title={t("郵件")} onClick={() => go("mail")} accent={mailRed.length ? "#f8717166" : undefined}>
-        {!mail ? <div style={muted}>{t("載入中…")}</div> : !mail.items.length ? <div style={muted}>{t("還沒有資料")}</div> : (
+      {/* 沒有要處理的信就不顯示 (礙眼) */}
+      {mailRed.length > 0 && (
+      <HomeTile icon="📧" title={t("郵件")} onClick={() => go("mail")} accent="#f8717166">
+        {(
           <>
             <div style={sub}>{t("🔴 還沒處理 {r} 封 · 今天 🟡 {y} 封", { r: mailRed.length, y: mailYellow.length })}</div>
             {mailRed.slice(0, 5).map((x) => (
@@ -221,10 +226,10 @@ function HomeView({ go, assets }) {
                 {x.replied ? "↩️ " : "🔴 "}<b>{x.from || x.fromAddr}</b>　{x.summary}
               </div>
             ))}
-            {!mailRed.length && <div style={muted}>{t("沒有要處理的信")}</div>}
           </>
         )}
       </HomeTile>
+      )}
 
       <HomeTile icon="📰" title={t("新聞")} onClick={() => go("news")}>
         {!nday ? <div style={muted}>{t("還沒有新聞")}</div> : (

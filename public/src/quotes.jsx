@@ -11,8 +11,8 @@ const allQuotes = (saved) => {
   return [...(window.QUOTES || []).filter((q) => !hidden.has(quoteKey(q))), ...(saved?.items || []).map((q) => ({ ...q, mine: true }))];
 };
 // 分組：老子 / 莊子 / 其他 / 我加的
-const QUOTE_GROUPS = [["laozi", tk("老子《道德經》")], ["zhuangzi", tk("莊子")], ["other", tk("其他")], ["mine", tk("我加的")]];
-const quoteGroup = (q) => (q.mine ? "mine" : q.by?.startsWith("老子") ? "laozi" : q.by?.includes("莊子") ? "zhuangzi" : "other");
+const QUOTE_GROUPS = [["laozi", tk("老子《道德經》")], ["zhuangzi", tk("莊子")], ["carnegie", tk("卡內基")], ["other", tk("其他")], ["mine", tk("我加的")]];
+const quoteGroup = (q) => (q.mine ? "mine" : q.by?.startsWith("老子") ? "laozi" : q.by?.includes("莊子") ? "zhuangzi" : q.by?.startsWith("卡內基") ? "carnegie" : "other");
 // 介面語言決定顯示哪個版本；自己加的只有原文
 const quoteText = (q) => (LANG === "zh" ? q.zh || q.en : q.en || q.zh);
 const quoteBy = (q) => (LANG === "zh" || q.mine ? q.by : q.byEn);

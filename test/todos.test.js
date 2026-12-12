@@ -246,3 +246,39 @@ test("parseTodo 第三個參數 = 預設分類 (面板選單)；開頭有寫分�
   assert.strictEqual(T.parseTodo("生活 訂機票", TODAY, "work").list, "life");
   assert.strictEqual(T.parseTodo("換匯", TODAY, "xx").list, "invest");
 });
+
+// ── 截止日提醒 (一週前、三天前、當天 → Telegram) ──
+test("dueReminders：到了 7 / 3 / 0 天前各提醒一次；一次只發最近的那個；已完成、沒期限、逾期的不發", () => {
+  const mk = (id, due, o = {}) => ({ id, title: id, due, status: "open", source: "user", ...o });
+  const st = { items: [
+    mk("w", "2026-12-02"),               // 7 天後 → 一週前
+    mk("t", "2026-11-28"),               // 3 天後 → 三天前
+    mk("d", "2026-11-25"),               // 今天
+    mk("five", "2026-11-30"),            // 5 天後 → 已過一週前的點 → 補發一週前那次
+    mk("two", "2026-11-27"),             // 2 天後 (剛設) → 只發三天前那次，不會連一週前一起發
+    mk("far", "2026-12-20"), mk("none", null), mk("late", "2026-11-20"),
+    mk("done", "2026-11-28", { status: "done" }),
+    mk("sent", "2026-11-28", { reminded: [7, 3] }),
+  ] };
+  const r = T.dueReminders(st, TODAY);
+  assert.deepStrictEqual(r.map((x) => [x.id, x.offset, x.daysLeft]),
+    [["w", 7, 7], ["t", 3, 3], ["d", 0, 0], ["five", 7, 5], ["two", 3, 2]]);
+});
+
+test("markReminded：記下這次 (以及更早的點，不會再補發)；改期限會重新算", () => {
+  let st = T.add({}, { title: "繳稅", due: "2026-11-27" }, { now: NOW, newId });
+  const id = st.items[0].id;
+  st = T.markReminded(st, id, 3);
+  assert.deepStrictEqual(st.items[0].reminded, [7, 3]);
+  assert.deepStrictEqual(T.dueReminders(st, TODAY), []);
+  assert.deepStrictEqual(T.dueReminders(st, "2026-11-27").map((x) => x.offset), [0]);
+  st = T.edit(st, id, { due: "2026-12-10" });
+  assert.strictEqual(st.items[0].reminded, undefined);
+});
+
+test("dueReminderText：Telegram 訊息寫幾天後、哪天到期", () => {
+  const x = { id: "a", title: "繳 <住民税>", due: "2026-12-02", list: "life" };
+  assert.match(T.dueReminderText(x, 7), /⏰ 待辦還有 7 天到期（12\/2）/);
+  assert.match(T.dueReminderText(x, 7), /繳 &lt;住民税&gt;/);
+  assert.match(T.dueReminderText({ ...x, due: TODAY }, 0), /⏰ 待辦今天到期/);
+});

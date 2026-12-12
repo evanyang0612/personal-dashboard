@@ -3,10 +3,9 @@
   重要郵件通知 — 每 30 分鐘 (launchd com.example.mail-watch)
   ========================================================
   scripts/fetch_mail.py 讀個人 Gmail 收件匣新信 (唯讀) → Claude Haiku 分級 (lib/mail.js)
-    🔴 馬上推 Telegram，附按鈕：📌 加到待辦 (mt:<id>) · 🔕 不重要 (mm:<id>，之後這個寄件人降成 ⚪)
-       按鈕由 Telegram 機器人 (scripts/bot.js) 處理。
-    🟡 08:00、18:00 整理一則
-    ⚪ 只在面板 📧 郵件頁
+    預設不推 Telegram，只在面板 📧 郵件頁看 (推了也沒人看、很吵)。
+    每天 08:00 把前一天的 🔴 🟡 標成已整理 = 自動算已處理，面板只剩今天的新信，不用一封一封按。
+    加 --push 才推：↩️ 回信馬上推 (附 📌 加到待辦 / 🔕 不重要 按鈕，由 scripts/bot.js 處理)、08:00 推一則整理。
   狀態：data/mail/state.json (已處理的 id、14 天的分級結果、上次整理時間；本程式寫)
         data/mail/rules.json  (寄件人規則；機器人的「不重要」按鈕寫，本程式只讀)
   信件內容送 Claude 分級，不送其他地方；只在本機保留 14 天的摘要。
@@ -30,6 +29,7 @@ const RULES = path.join(DIR, "rules.json");
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
 const INIT = args.includes("--init");
+const PUSH = args.includes("--push"); // 預設不推 Telegram
 const MODEL = process.env.MAIL_MODEL || "claude-haiku-5-5";
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
@@ -116,9 +116,9 @@ async function main() {
     return;
   }
 
-  const quiet = INIT || first; // 第一次不推舊信
+  const quiet = INIT || first || !PUSH; // 第一次不推舊信；沒加 --push 一律不推
   if (!quiet) {
-    for (const it of items.filter((x) => x.level === "red")) {
+    for (const it of items.filter(M.pushNow)) {
       await send(M.alertText(it), { reply_markup: { inline_keyboard: [[
         { text: "✅ 已處理", callback_data: `md:${it.id}` }, { text: "📌 加到待辦", callback_data: `mt:${it.id}` },
         { text: "🔕 不重要", callback_data: `mm:${it.id}` },
@@ -128,20 +128,20 @@ async function main() {
   }
   st = M.remember(st, [...own, ...mails.map((m) => m.id)], items, now);
 
-  // 🟡 整理：08:00、18:00
-  if (quiet) st.lastDigestAt = now;
-  const slot = M.digestSlot(st.lastDigestAt, now);
+  // 每天 08:00 整理一則：還沒推過的 🔴 + 🟡
+  if (INIT || first) st.lastDigestAt = now;
+  const slot = M.digestSlot(st.lastDigestAt, now, M.DIGEST_HOURS);
   if (slot) {
-    const pending = st.items.filter((x) => x.level === "yellow" && !x.digested);
-    const text = M.digestText(pending, new Date(slot).getHours() < 12 ? "早上" : "傍晚");
-    if (text) await send(text);
+    const pending = st.items.filter((x) => x.level !== "gray" && !x.digested && !x.notified);
+    const text = M.digestText(pending);
+    if (text && PUSH) await send(text);
     for (const x of pending) x.digested = now;
     st.lastDigestAt = now;
     log(`整理 ${pending.length} 封`);
   }
   writeJson(STATE, st);
   const n = (l) => items.filter((x) => x.level === l).length;
-  log(`分級：🔴 ${n("red")} 🟡 ${n("yellow")} ⚪ ${n("gray")}${quiet ? "（第一次，不推）" : ""}`);
+  log(`分級：🔴 ${n("red")} 🟡 ${n("yellow")} ⚪ ${n("gray")}${PUSH ? "" : "（不推 Telegram）"}`);
 }
 
 main().catch((e) => {

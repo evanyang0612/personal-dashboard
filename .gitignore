@@ -52,3 +52,5 @@ data/residency.json
 # 本機設定
 .claude/settings.local.json
 data/bot-state.json
+# 行程 iCal 快取 (私人行程)
+data/calendar/
